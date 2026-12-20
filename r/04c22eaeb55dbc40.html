@@ -75,6 +75,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:50px}
   <h1>C++01 知识点笔记</h1>
   <p>穹狼 OJ 第 1 ~ 15 章 · 通俗易懂版</p>
   <p>每个知识点配 3 道练习题，边学边练</p>
+  <p style="font-size:13px;opacity:.85">提示：代码多为片段，直接运行前需放进 main 并补齐变量与头文件</p>
   <span class="tag">共 74 个知识点 · 222 道练习</span>
 </header>
 <div class="wrap">
@@ -106,7 +107,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:50px}
   </div>
   <article class="point">
     <h3><span class="idx">知识点 1</span>程序骨架：三块积木搭起来</h3>
-    <div class="desc">一个能跑起来的 C++ 程序必须有三样东西：<code>#include &lt;iostream&gt;</code> 是工具箱，<code>int main()</code> 是程序大门，<code>return 0;</code> 是跟系统说再见。少一块都跑不动。<br><b>口诀：</b>include、main、return 0，三块拼好才成立。</div>
+    <div class="desc">一个能跑起来的 C++ 程序有三样东西：<code>#include &lt;iostream&gt;</code> 是工具箱，<code>int main()</code> 是程序大门，<code>return 0;</code> 是跟系统说再见。<b>注意：</b>main 末尾的 return 0 其实可以省略，编译器会自动帮你返回 0，但写上更规范。<br><b>口诀：</b>include 拿工具，main 开大门，return 0 说再见（可省）。</div>
 <pre><code>#include &lt;iostream&gt;
 using namespace std;
 int main() {
@@ -115,7 +116,7 @@ int main() {
 }</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>默写一个完整的 C++ 程序框架，让它输出 Hello World。</li>
-<li>把 return 0; 删掉再编译，看看编译器提示什么，说说它为什么重要。</li>
+<li>把 return 0; 删掉再编译，看看编译器报错了吗？查一查此时 main 返回什么。</li>
 <li>给程序加上两行注释，分别说明 #include 和 main 的作用。</li>
 </ol></div>
   </article>
@@ -300,7 +301,7 @@ cout &lt;&lt; fixed &lt;&lt; setprecision(1)
   </div>
   <article class="point">
     <h3><span class="idx">知识点 1</span>程序骨架默写</h3>
-    <div class="desc">考场第一件事：先把 <code>#include</code>、<code>int main()</code>、<code>return 0;</code> 三块积木搭好，再往里填题。别等写完才发现少了大括号。<br><b>口诀：</b>include、main、return 0，三块拼好才成立。</div>
+    <div class="desc">考场第一件事：先把 <code>#include</code>、<code>int main()</code>、<code>return 0;</code> 搭好，再往里填题（return 0 可省，写上更规范）。别等写完才发现少了大括号。<br><b>口诀：</b>include 拿工具，main 开大门，return 0 说再见。</div>
 <pre><code>#include &lt;bits/stdc++.h&gt;
 using namespace std;
 int main() {
@@ -309,7 +310,7 @@ int main() {
 }</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>不看资料，默写一遍完整程序框架。</li>
-<li>检查一段有错的代码，找出缺少 return 0 和分号的地方。</li>
+<li>检查一段有错的代码，找出漏写分号和大括号的地方。</li>
 <li>写程序时 #include 写在什么位置？main 前面能放什么？</li>
 </ol></div>
   </article>
@@ -452,7 +453,7 @@ else cout &lt;&lt; &quot;D&quot;;</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>输入成绩，按 90/80/60 分档输出 A/B/C/D。</li>
 <li>把上题的 else if 顺序打乱会怎样？举一个分数说明。</li>
-<li>输入身高，按 <120、120~150、>150 分三档输出。</li>
+<li>输入身高，按 &lt;120、120~150、&gt;150 分三档输出。</li>
 </ol></div>
   </article>
   <article class="point">
@@ -473,7 +474,7 @@ if (x &gt;= 10 &amp;&amp; x &lt;= 20) cout &lt;&lt; &quot;in range&quot;;</code>
 if (b != 0 &amp;&amp; 10 / b &gt; 2) cout &lt;&lt; &quot;ok&quot;;   // b=0 时不会做除法</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>用短路防止除以 0：b 为 0 时跳过除法。</li>
-<li>表达式 (1>2) && (10/0>1) 会不会崩溃？为什么？</li>
+<li>表达式 (1&gt;2) &amp;&amp; (10/0&gt;1) 会不会崩溃？为什么？</li>
 <li>写判断：x 非零且 x 的倒数大于 0.5。</li>
 </ol></div>
   </article>
@@ -482,7 +483,7 @@ if (b != 0 &amp;&amp; 10 / b &gt; 2) cout &lt;&lt; &quot;ok&quot;;   // b=0 时�
     <div class="desc">从高到低：括号 → 单目(!) → 算术 → 关系 → &amp;&amp; → || → 赋值。拿不准就加括号，<b>括号永远最大</b>。</div>
 <pre><code>bool ok = (a &gt; 0 &amp;&amp; b &gt; 0) || c == 0;   // 括号让意思一目了然</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
-<li>给表达式 a>0 || b>0 && c>0 加括号，明确计算顺序。</li>
+<li>给表达式 a&gt;0 || b&gt;0 &amp;&amp; c&gt;0 加括号，明确计算顺序。</li>
 <li>比较 !a==b 与 !(a==b) 的不同。</li>
 <li>写表达式：分数 ≥90 且有竞赛奖，或分数 ≥95。</li>
 </ol></div>
@@ -586,7 +587,7 @@ if (a = 3) cout &lt;&lt; &quot;always true&quot;; // 坑！</code></pre>
   </article>
   <article class="point">
     <h3><span class="idx">知识点 2</span>else if：命中就停</h3>
-    <div class="desc">多路分支里，后面每条路都藏着「前面都不成立」这个前提。比如先判 ≥90 再判 ≥80，走到 ≥80 时说明已经 <90 了，不用再写范围上限。</div>
+    <div class="desc">多路分支里，后面每条路都藏着「前面都不成立」这个前提。比如先判 ≥90 再判 ≥80，走到 ≥80 时说明已经 &lt;90 了，不用再写范围上限。</div>
 <pre><code>if (s &gt;= 90) cout &lt;&lt; &quot;A&quot;;
 else if (s &gt;= 80) cout &lt;&lt; &quot;B&quot;;   // 隐含 s &lt; 90</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
@@ -695,7 +696,7 @@ cout &lt;&lt; cnt &lt;&lt; endl;</code></pre>
 for (i = 1; i &lt;= 5; i++) {}
 cout &lt;&lt; i &lt;&lt; endl;   // 6</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
-<li>写出 for(i=0; i<10; i++) 结束后的 i 值。</li>
+<li>写出 for(i=0; i&lt;10; i++) 结束后的 i 值。</li>
 <li>循环 i 从 1 到 n，结束后 i 是多少？</li>
 <li>利用这个特点，写一个找「第一个 ≥100 的数」的程序。</li>
 </ol></div>
@@ -758,7 +759,7 @@ cout &lt;&lt; (found ? &quot;YES&quot; : &quot;NO&quot;) &lt;&lt; endl;</code></
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>输出 n 的最小因数（大于 1）。</li>
 <li>输出 n 的所有因数。</li>
-<li>用 i*i<=n 的方法判断质数，并说明为什么不用试到 n。</li>
+<li>用 i*i&lt;=n 的方法判断质数，并说明为什么不用试到 n。</li>
 </ol></div>
   </article>
   <article class="point">
@@ -809,7 +810,7 @@ cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; avg &lt;&lt; endl;</code><
   </article>
   <article class="point">
     <h3><span class="idx">知识点 3</span>因子和：找朋友再相加</h3>
-    <div class="desc">因子就是能整除 n 的数。从 1 到 n 挨个试，<code>n % i == 0</code> 的就是因子，加进 <code>factorSum</code>。<br><b>口诀：</b>除尽是朋友，见一个加一个。</div>
+    <div class="desc">因子就是能整除 n 的数。从 1 到 n 挨个试，<code>n % i == 0</code> 的就是因子，加进 <code>fs</code>。<br><b>口诀：</b>除尽是朋友，见一个加一个。</div>
 <pre><code>int fs = 0;
 for (int i = 1; i &lt;= n; i++)
     if (n % i == 0) fs += i;
@@ -817,7 +818,7 @@ cout &lt;&lt; fs &lt;&lt; endl;</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>输入 n，输出它所有正因子之和。</li>
 <li>输入 n，输出因子个数。</li>
-<li>判断 n 是不是完全数（因子和等于 n 本身，不含 n）。</li>
+<li>判断 n 是不是完全数：真因子之和等于 n，记得把 n 自己从因子和里减掉。</li>
 </ol></div>
   </article>
   <article class="point">
@@ -835,7 +836,7 @@ cout &lt;&lt; cnt &lt;&lt; endl;</code></pre>
   </article>
   <article class="point">
     <h3><span class="idx">知识点 5</span>擂台法：赢了我才换人</h3>
-    <div class="desc">求最大值：第一个数先上台当擂主，后面的来挑战，更大就换人。<b>擂主初值别写 0！</b>全是负数时会错。用 <code>INT_MIN</code> 当最大值擂台、<code>INT_MAX</code> 当最小值擂台。</div>
+    <div class="desc">求最大值：第一个数先上台当擂主，后面的来挑战，更大就换人。<b>擂主初值别写 0！</b>全是负数时会错。用 <code>INT_MIN</code> 当最大值擂台、<code>INT_MAX</code> 当最小值擂台（需 <code>#include &lt;climits&gt;</code>）。</div>
 <pre><code>int mx = INT_MIN, mn = INT_MAX;
 for (...) {
     if (x &gt; mx) mx = x;
@@ -861,7 +862,7 @@ for (...) {
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>写循环输出 1 到 n 的平方。</li>
 <li>写循环求 1 到 n 的乘积（n!）。</li>
-<li>用 while 改写 for(i=1;i<=n;i++) 的循环。</li>
+<li>用 while 改写 for(i=1;i&lt;=n;i++) 的循环。</li>
 </ol></div>
   </article>
   <article class="point">
@@ -903,7 +904,7 @@ if (!ok) cout &lt;&lt; &quot;None&quot;;</code></pre>
 <pre><code>for (i = 1; i &lt;= 5; i++) {}
 cout &lt;&lt; i;   // 6</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
-<li>写出 for(i=0;i<10;i++) 结束时的 i。</li>
+<li>写出 for(i=0;i&lt;10;i++) 结束时的 i。</li>
 <li>用 while 实现相同的循环并比较终值。</li>
 <li>写程序找出第一个满足条件的数并利用终值。</li>
 </ol></div>
@@ -984,7 +985,7 @@ while (t--) {
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>输入 T，接着输入 T 个数，逐个输出。</li>
 <li>写程序计算 T 组数据的和。</li>
-<li>说说 while(t--) 和 for(i=0;i<t;i++) 的区别。</li>
+<li>说说 while(t--) 和 for(i=0;i&lt;t;i++) 的区别。</li>
 </ol></div>
   </article>
   <article class="point">
@@ -1047,7 +1048,7 @@ cout &lt;&lt; (rev == n ? &quot;YES&quot; : &quot;NO&quot;) &lt;&lt; endl;</code
 <section class="chapter" id="ch15">
   <div class="chapter-head">
     <div class="chapter-no">15</div>
-    <div><h2>C风格输入输出</h2><p class="chapter-intro">第十五章请出 C 语言老将 printf / scanf：占位符、取地址符 &amp;、宽度补零和精度控制。</p></div>
+    <div><h2>C风格输入输出</h2><p class="chapter-intro">第十五章请出 C 语言老将 printf / scanf：占位符、取地址符 &amp;amp;、宽度补零和精度控制。</p></div>
   </div>
   <article class="point">
     <h3><span class="idx">知识点 1</span>printf：占位符对号入座</h3>
@@ -1062,7 +1063,7 @@ printf(&quot;a = %d, x = %.2f\n&quot;, a, x);   // a = 5, x = 3.14</code></pre>
 </ol></div>
   </article>
   <article class="point">
-    <h3><span class="idx">知识点 2</span>scanf：别忘取地址 &</h3>
+    <h3><span class="idx">知识点 2</span>scanf：别忘取地址 &amp;</h3>
     <div class="desc"><code>scanf("%d", &amp;a);</code> 变量前必须加 <code>&amp;</code>，表示「把读到的数放到这个变量的地址里」。漏写 &amp; 程序会崩溃。格式符之间的空格可有可无，输入按空白分隔。</div>
 <pre><code>int a, b;
 scanf(&quot;%d%d&quot;, &amp;a, &amp;b);
@@ -1071,7 +1072,7 @@ scanf(&quot;%lf&quot;, &amp;x);   // double 读入用 %lf</code></pre>
     <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
 <li>用 scanf 读入两个整数并输出它们的和。</li>
 <li>用 scanf 读入一个 double，输出它（printf 用 %f）。</li>
-<li>漏写 & 会发生什么？为什么？</li>
+<li>漏写 &amp; 会发生什么？为什么？</li>
 </ol></div>
   </article>
   <article class="point">
