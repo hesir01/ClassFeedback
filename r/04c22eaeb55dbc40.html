@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++01 知识点笔记 · OJ 第1~15章</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#263238; --muted:#607d8b;
+  --primary:#5b6ef5; --primary-dark:#3f51d4; --accent:#ff8a3d;
+  --line:#e6e9f2; --code-bg:#1e2433; --code-ink:#e8ecf7;
+  --ex-bg:#fff7ed; --ex-line:#ffd6ad; --shadow:0 4px 18px rgba(60,70,120,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif;
+  line-height:1.75;font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px 80px}
+header.hero{background:linear-gradient(135deg,#5b6ef5 0%,#7c5cf0 55%,#ff8a3d 140%);
+  color:#fff;padding:54px 20px 46px;text-align:center;
+  border-radius:0 0 28px 28px;box-shadow:var(--shadow)}
+.hero h1{margin:0 0 10px;font-size:36px;letter-spacing:1px}
+.hero p{margin:6px 0;opacity:.95;font-size:16px}
+.hero .tag{display:inline-block;margin-top:16px;padding:6px 16px;border-radius:99px;
+  background:rgba(255,255,255,.18);font-size:14px}
+nav.toc{background:var(--card);border-radius:18px;padding:24px 26px;margin:28px 0 36px;
+  box-shadow:var(--shadow)}
+nav.toc h2{margin:0 0 16px;font-size:20px}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.toc-grid a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  text-decoration:none;color:var(--primary-dark);font-size:14px;background:#fafbff;
+  transition:.2s}
+.toc-grid a:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.chapter{margin:46px 0}
+.chapter-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.chapter-no{flex:none;width:52px;height:52px;border-radius:14px;background:var(--primary);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;
+  box-shadow:0 6px 14px rgba(91,110,245,.3)}
+.chapter-head h2{margin:0;font-size:26px}
+.chapter-intro{margin:6px 0 0;color:var(--muted);font-size:15px}
+.point{background:var(--card);border-radius:16px;padding:22px 24px;margin:16px 0;
+  box-shadow:var(--shadow);border-left:5px solid var(--primary)}
+.point h3{margin:0 0 12px;font-size:19px;color:var(--primary-dark)}
+.point h3 .idx{display:inline-block;background:#eef0ff;color:var(--primary-dark);
+  font-size:13px;padding:2px 10px;border-radius:8px;margin-right:10px;vertical-align:2px}
+.desc{font-size:15.5px;color:#37474f}
+.desc b{color:#d84315}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;background:#eef1f8;color:#c2185b;
+  padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:12px;
+  overflow-x:auto;font-size:14px;line-height:1.6;margin:14px 0 0}
+pre code{background:none;color:inherit;padding:0;font-size:14px}
+.ex{margin-top:16px;background:var(--ex-bg);border:1px solid var(--ex-line);
+  border-radius:12px;padding:14px 18px}
+.ex .ex-title{font-weight:700;color:#e65100;font-size:14px;margin-bottom:8px}
+.ex ol{margin:0;padding-left:22px}
+.ex li{margin:6px 0;font-size:15px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:50px}
+.back{display:inline-block;margin-top:8px;color:var(--muted);font-size:13px;text-decoration:none}
+@media(max-width:640px){
+  .hero h1{font-size:26px}
+  .chapter-head h2{font-size:21px}
+  .point{padding:18px 16px}
+}
+@media print{
+  body{background:#fff}
+  header.hero{border-radius:0;box-shadow:none}
+  nav.toc{display:none}
+  .point,.chapter{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>C++01 知识点笔记</h1>
+  <p>穹狼 OJ 第 1 ~ 15 章 · 通俗易懂版</p>
+  <p>每个知识点配 3 道练习题，边学边练</p>
+  <span class="tag">共 74 个知识点 · 222 道练习</span>
+</header>
+<div class="wrap">
+<nav class="toc">
+  <h2>📚 目录（点击跳转）</h2>
+  <div class="toc-grid">
+<a href="#ch1">01 走进C++</a>
+<a href="#ch2">02 整数运算</a>
+<a href="#ch3">03 小数运算</a>
+<a href="#ch4">04 综合训练1</a>
+<a href="#ch5">05 单双路分支</a>
+<a href="#ch6">06 多路分支</a>
+<a href="#ch7">07 字符与switch</a>
+<a href="#ch8">08 综合训练2</a>
+<a href="#ch9">09 for循环</a>
+<a href="#ch10">10 循环控制</a>
+<a href="#ch11">11 求和计数</a>
+<a href="#ch12">12 综合训练3</a>
+<a href="#ch13">13 while循环</a>
+<a href="#ch14">14 短除法与数位处理</a>
+<a href="#ch15">15 C风格输入输出</a>
+  </div>
+</nav>
+
+<section class="chapter" id="ch1">
+  <div class="chapter-head">
+    <div class="chapter-no">01</div>
+    <div><h2>走进C++</h2><p class="chapter-intro">第一章是入门关：先认识程序的骨架，再学会输出、输入、变量和最简单的算术。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>程序骨架：三块积木搭起来</h3>
+    <div class="desc">一个能跑起来的 C++ 程序必须有三样东西：<code>#include &lt;iostream&gt;</code> 是工具箱，<code>int main()</code> 是程序大门，<code>return 0;</code> 是跟系统说再见。少一块都跑不动。<br><b>口诀：</b>include、main、return 0，三块拼好才成立。</div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main() {
+    cout &lt;&lt; &quot;Hello C++&quot; &lt;&lt; endl;
+    return 0;
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>默写一个完整的 C++ 程序框架，让它输出 Hello World。</li>
+<li>把 return 0; 删掉再编译，看看编译器提示什么，说说它为什么重要。</li>
+<li>给程序加上两行注释，分别说明 #include 和 main 的作用。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>cout 输出：把内容送上屏幕</h3>
+    <div class="desc"><code>cout &lt;&lt; 内容;</code> 把内容打印到屏幕。文字要加双引号；想换行就用 <code>endl</code>。多个 <code>&lt;&lt;</code> 可以串成一条链，一段一段往外送。</div>
+<pre><code>cout &lt;&lt; &quot;结果是：&quot; &lt;&lt; 5 &lt;&lt; endl;   // 输出：结果是：5</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用 cout 分两行输出你的名字和年龄。</li>
+<li>输出 1、2、3 三个数字，中间用空格隔开。</li>
+<li>先输出「开始」，换行后再输出「结束」。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>cin 输入：从键盘拿到数据</h3>
+    <div class="desc"><code>cin &gt;&gt; 变量;</code> 从键盘读一个数据放进变量。一次能读好几个，用空格或回车分开；读数字不用加引号，读的时候它会自己跳过空格。</div>
+<pre><code>int a, b;
+cin &gt;&gt; a &gt;&gt; b;
+cout &lt;&lt; a + b &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>读入两个整数，输出它们的和。</li>
+<li>读入你的年龄，输出「我今年 X 岁」。</li>
+<li>读入三个整数，输出它们的乘积。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>变量与 int：给数据找个盒子</h3>
+    <div class="desc">变量就是装数据的盒子。<code>int</code> 只能装整数。box 要先定义、最好一开始就放个值进去。名字取得有含义（age、sum），以后读代码才不迷路。</div>
+<pre><code>int age = 12;   // 定义整数变量 age，放 12 进去
+cout &lt;&lt; age &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>定义两个 int 变量 x、y，赋值 7 和 3，输出它们的差。</li>
+<li>把 100 存进变量 money，输出 money 加 50 之后的结果。</li>
+<li>定义一个变量存你的学号并输出它。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>算术运算：+ - * / %</h3>
+    <div class="desc">加 <code>+</code>、减 <code>-</code>、乘 <code>*</code>、除 <code>/</code>、取余 <code>%</code>。注意：整数相除会砍掉小数尾巴（5/2 得 2），取余拿到的是除不尽的零头（5%2 得 1）。</div>
+<pre><code>cout &lt;&lt; 5 / 2 &lt;&lt; &quot; &quot; &lt;&lt; 5 % 2 &lt;&lt; endl;   // 输出：2 1</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>求 17 除以 5 的商和余数，分别输出。</li>
+<li>读入一个三位数，用 / 和 % 拆出它的个位并输出。</li>
+<li>用算术运算求 1+2+3+…+10 的和并输出。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch2">
+  <div class="chapter-head">
+    <div class="chapter-no">02</div>
+    <div><h2>整数运算</h2><p class="chapter-intro">第二章把整数玩出花样：整除、取余、拆位、反转和混合运算，都是后面数论题的地基。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>整除与取余：糖果分给小朋友</h3>
+    <div class="desc"><code>/</code> 做整除，小数尾巴全砍掉；<code>%</code> 取余数，剩下零头要记牢。5 颗糖分给 2 个小朋友，每人 2 颗（5/2），手里还剩 1 颗（5%2）。<br><b>口诀：</b>斜杠整除砍尾巴，百分取余看零头。</div>
+<pre><code>cout &lt;&lt; 5 / 2 &lt;&lt; &quot; &quot; &lt;&lt; 5 % 2 &lt;&lt; endl;   // 2 1</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>有 23 块饼干，每袋装 5 块，能装满几袋？还剩几块？写代码输出。</li>
+<li>读入整数 a、b，输出 a 除以 b 的商和余数（b 不为 0）。</li>
+<li>判断一个整数是不是偶数（提示：看 % 2 的余数）。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>数字拆位：个位十位百位</h3>
+    <div class="desc"><code>n % 10</code> 拿到个位，<code>n / 10 % 10</code> 拿到十位，<code>n / 100</code> 拿到百位。像拆糖葫芦，一颗一颗摘下来。<br><b>口诀：</b>个位求余 10，十位除 10 再求余，百位直接除 100。</div>
+<pre><code>int n = 365;
+cout &lt;&lt; n % 10 &lt;&lt; &quot; &quot; &lt;&lt; n / 10 % 10 &lt;&lt; &quot; &quot; &lt;&lt; n / 100 &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>读入一个三位数，反向输出它的三个数字（如 365 输出 563）。</li>
+<li>读入一个三位数，输出它的数位和。</li>
+<li>读入一个四位数，只输出它的最高位数字。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>数字反转：把顺序倒过来</h3>
+    <div class="desc">反转数字就是反复「拿个位、去个位」：每次 <code>rev = rev * 10 + n % 10;</code>，再 <code>n /= 10;</code>。旧结果左移一位，新个位站到末尾。1234 会变成 4321。</div>
+<pre><code>int n = 1234, rev = 0;
+while (n &gt; 0) {
+    rev = rev * 10 + n % 10;
+    n /= 10;
+}
+cout &lt;&lt; rev &lt;&lt; endl;   // 4321</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>读入一个三位数，输出它的反转数（如 128 输出 821）。</li>
+<li>反转一个整数后，末尾的 0 会怎样？用 120 试一试并说明原因。</li>
+<li>读入一个数，判断它正着读和反着读是否一样。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>四则混合运算：先算谁</h3>
+    <div class="desc">表达式按「括号 → 乘除取余 → 加减」的顺序算。想改变顺序就加括号，括号永远最大。把公式写成代码时，乘法 <code>*</code> 和除法 <code>/</code> 不能省。</div>
+<pre><code>int a = 2, b = 3, c = 4;
+cout &lt;&lt; (a + b) / c &lt;&lt; endl;   // (2+3)/4 = 1</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>读入 a、b、c，输出 (a+b)/c 的值（整数除法）。</li>
+<li>写表达式计算 1 到 100 的和，注意运算符优先级。</li>
+<li>计算 (a+b)*c 与 a+b*c 在 a=2,b=3,c=4 时的不同结果。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>整数溢出：小心 int 装不下</h3>
+    <div class="desc"><code>int</code> 大概只能装 20 亿（±21 亿左右），超过就会「炸锅」，结果乱套。数字可能很大时改用 <code>long long</code>（更大的杯子），输出占位符用 %lld 或直接用 cout。</div>
+<pre><code>long long big = 10000000000LL;
+cout &lt;&lt; big &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>计算 100000 的平方，分别用 int 和 long long 试试，哪个结果正确？</li>
+<li>读入两个不超过 10^9 的整数，输出它们的乘积（用 long long）。</li>
+<li>说说什么时候必须把 int 换成 long long。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch3">
+  <div class="chapter-head">
+    <div class="chapter-no">03</div>
+    <div><h2>小数运算</h2><p class="chapter-intro">第三章请出小数：double、小数除法、保留几位小数，以及圆、矩形、百分数这些生活公式。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>double：装小数的盒子</h3>
+    <div class="desc">整数用 <code>int</code>，带小数点的数要用 <code>double</code>（或 float）。定义时写 <code>double x = 3.14;</code>。小数能做加减乘除，结果还是小数。</div>
+<pre><code>double pi = 3.14159;
+cout &lt;&lt; pi * 2 &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>定义 double 变量存你的身高（如 1.75），输出它。</li>
+<li>读入两个小数，输出它们的和（用 double）。</li>
+<li>把整数 5 存进 double 变量再输出，看看和 int 输出有什么不同。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>小数除法：5/2 与 5.0/2</h3>
+    <div class="desc">整数相除没小数：<code>5 / 2</code> 得 2；想拿到 2.5，至少要有一个操作数是小数 —— <code>5.0 / 2</code> 或 <code>(double)a / b</code>。<br><b>口诀：</b>整数相除没小数，加个 .0 它就出。</div>
+<pre><code>int a = 5, b = 2;
+cout &lt;&lt; a / b &lt;&lt; endl;            // 2
+cout &lt;&lt; (double)a / b &lt;&lt; endl;    // 2.5</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>读入两个整数，输出它们的精确商（保留小数）。</li>
+<li>求 3 除以 2 的结果，分别用整数除法和强制转换输出。</li>
+<li>输入两个整数，判断它们的商是不是整数。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>保留小数位数：fixed 与 setprecision</h3>
+    <div class="desc">想规定输出几位小数，要加头文件 <code>&lt;iomanip&gt;</code>，用 <code>cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; x;</code>。fixed 表示按小数形式输出，setprecision(2) 表示保留 2 位。</div>
+<pre><code>#include &lt;iomanip&gt;
+cout &lt;&lt; fixed &lt;&lt; setprecision(3) &lt;&lt; 3.14159 &lt;&lt; endl;  // 3.142</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>读入一个小数，保留 3 位小数输出。</li>
+<li>计算 1 除以 3，保留 6 位小数输出。</li>
+<li>输出圆周率 3.1415926，要求保留 2 位和 4 位各一次。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>生活公式：圆、矩形、平均数</h3>
+    <div class="desc">写程序解应用题，先把文字变公式：圆面积 πr²、周长 2πr；矩形面积 a×b、周长 2(a+b)；平均数 = 总和 ÷ 个数。π 取 3.14159 即可。</div>
+<pre><code>double r = 2.0, pi = 3.14159;
+cout &lt;&lt; pi * r * r &lt;&lt; &quot; &quot; &lt;&lt; 2 * pi * r &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入圆的半径，输出面积和周长（保留 2 位小数）。</li>
+<li>输入矩形长和宽，输出面积和周长。</li>
+<li>输入三科成绩，输出平均分（保留 1 位小数）。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>百分数：先乘 100 再除</h3>
+    <div class="desc">发芽率、及格率这类百分数：先算比例（满足数 ÷ 总数），再乘 100，输出时加个 % 号。注意除法要用小数除，别让整数除法把小数砍掉。</div>
+<pre><code>int pass = 23, total = 25;
+cout &lt;&lt; fixed &lt;&lt; setprecision(1)
+     &lt;&lt; (double)pass / total * 100 &lt;&lt; &quot;%&quot; &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入种子总数和发芽数，输出发芽率（保留 1 位小数，带 % 号）。</li>
+<li>班级 40 人有 32 人及格，写程序输出及格率。</li>
+<li>输入商品原价和现价，输出降价百分比。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch4">
+  <div class="chapter-head">
+    <div class="chapter-no">04</div>
+    <div><h2>综合训练1</h2><p class="chapter-intro">第四章是第一次限时闯关，把前 3 章的骨架、整除取余、拆位、小数和大数据一次串起来。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>程序骨架默写</h3>
+    <div class="desc">考场第一件事：先把 <code>#include</code>、<code>int main()</code>、<code>return 0;</code> 三块积木搭好，再往里填题。别等写完才发现少了大括号。<br><b>口诀：</b>include、main、return 0，三块拼好才成立。</div>
+<pre><code>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    // 在这里写题
+    return 0;
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>不看资料，默写一遍完整程序框架。</li>
+<li>检查一段有错的代码，找出缺少 return 0 和分号的地方。</li>
+<li>写程序时 #include 写在什么位置？main 前面能放什么？</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>/ 与 %：整除和余数分清楚</h3>
+    <div class="desc">做题先问自己：要「商」还是要「余数」？要商用 <code>/</code>，要零头用 <code>%</code>。5/2=2，5%2=1，两个千万别写反。</div>
+<pre><code>int n = 5;
+cout &lt;&lt; n / 2 &lt;&lt; &quot; &quot; &lt;&lt; n % 2 &lt;&lt; endl;   // 2 1</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入整数 n，输出它除以 3 的商和余数。</li>
+<li>不用除法，只用 % 判断一个数能否被 7 整除。</li>
+<li>把 1000 秒换算成「X 分 Y 秒」，用 / 和 % 实现。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>数字拆位复习</h3>
+    <div class="desc"><code>n % 10</code> 是个位，<code>n / 10 % 10</code> 是十位，<code>n / 100</code> 是百位。先拆再算，是数字题的万能起手式。</div>
+<pre><code>int n = 456;
+int g = n % 10, s = n / 10 % 10, b = n / 100;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入三位数，输出它的百位、十位、个位。</li>
+<li>输入三位数，判断个位和十位是否相同。</li>
+<li>输入三位数，输出三个数字中最大的那个。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>小数与精度：double 和 fixed</h3>
+    <div class="desc">只要题目出现小数、平均、圆、百分数，就请 <code>double</code> 出场；相除前把其中一个数变成小数；输出用 fixed + setprecision 控制位数。</div>
+<pre><code>cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; 5.0 / 2 &lt;&lt; endl;   // 2.50</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入两个整数，输出它们的商并保留 2 位小数。</li>
+<li>求三个数的平均，保留 3 位小数输出。</li>
+<li>说说为什么 5/2 和 5.0/2 的结果不一样。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>long long：大数保护盾</h3>
+    <div class="desc">数字超过 20 亿，int 会溢出。看到「乘积」「阶乘」「10^9 级别」，先换成 <code>long long</code>，定义时大常量后面加 LL。</div>
+<pre><code>long long a, b;
+cin &gt;&gt; a &gt;&gt; b;
+cout &lt;&lt; a * b &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入两个 10^9 级别的整数，输出乘积。</li>
+<li>用 long long 计算 1 到 100000 的和。</li>
+<li>说说什么时候必须换 long long。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch5">
+  <div class="chapter-head">
+    <div class="chapter-no">05</div>
+    <div><h2>单双路分支</h2><p class="chapter-intro">第五章学会让程序做选择：真假判断、比较大小、if 与 if-else，还有一行搞定的三目运算符。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>bool：真真假假两个门</h3>
+    <div class="desc"><code>bool</code> 变量只能装 <code>true</code>（真）或 <code>false</code>（假）。打印出来真为 1、假为 0。<b>口诀：</b>非零就是真，零来就是假。像红绿灯，绿灯行是真，红灯停是假。</div>
+<pre><code>bool ok = true;
+cout &lt;&lt; ok &lt;&lt; &quot; &quot; &lt;&lt; false &lt;&lt; endl;   // 1 0</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>定义 bool 变量表示「今天下雨」，输出它的值。</li>
+<li>写出表达式：a 是否大于 b（用比较运算符）。</li>
+<li>判断 int x 为 0 时 bool 输出几？为非零时呢？</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>关系运算符：比大小六兄弟</h3>
+    <div class="desc"><code>&gt;</code>、<code>&lt;</code>、<code>&gt;=</code>、<code>&lt;=</code>、<code>==</code>、<code>!=</code> 共六个。<b>关键：</b>比较两个值相等要写两个等号 <code>==</code>，一个等号 <code>=</code> 是赋值。</div>
+<pre><code>int a = 3, b = 5;
+cout &lt;&lt; (a == b) &lt;&lt; &quot; &quot; &lt;&lt; (a != b) &lt;&lt; endl;   // 0 1</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>写出判断 x 是偶数的关系表达式。</li>
+<li>int a=3; 执行 a=5 后 a 是多少？a==5 的结果又是什么？</li>
+<li>输入两个数，输出它们是否相等（1 或 0）。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>if：条件对了才开门</h3>
+    <div class="desc"><code>if (条件) { 要做的事 }</code>：条件为真就执行大括号里的代码，为假就整段跳过，接着往下走。像刷门禁卡，卡对了门才开。</div>
+<pre><code>int x; cin &gt;&gt; x;
+if (x &gt; 0) {
+    cout &lt;&lt; &quot;positive&quot; &lt;&lt; endl;
+}
+cout &lt;&lt; &quot;done&quot; &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入一个数，正数才输出 Positive。</li>
+<li>输入成绩，只在及格（≥60）时输出 Pass。</li>
+<li>如果条件写成 if(x=3)，会发生什么？为什么？</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>if-else：两条路二选一</h3>
+    <div class="desc"><code>if (条件) {A} else {B}</code>：条件成立走 A，不成立走 B，两条路只走一条，绝不两边都跑。像岔路口，只能选一边。<br><b>口诀：</b>if 成立走左边，else 不成立走右边。</div>
+<pre><code>int n; cin &gt;&gt; n;
+if (n % 2 == 0) cout &lt;&lt; &quot;even&quot;;
+else cout &lt;&lt; &quot;odd&quot;;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入整数，输出 even 或 odd。</li>
+<li>输入年龄，≥18 输出 adult，否则输出 child。</li>
+<li>输入一个数，判断它是不是 3 的倍数，分别输出 Yes/No。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>奇偶与倍数：看余数</h3>
+    <div class="desc"><code>n % 2 == 0</code> 是偶数，否则奇数；<code>n % k == 0</code> 就是 k 的倍数。道理一样：除以 k 看余数，余零就是倍数。像两颗两颗分糖，没剩就是双数。</div>
+<pre><code>int n; cin &gt;&gt; n;
+cout &lt;&lt; (n % 2 == 0 ? &quot;even&quot; : &quot;odd&quot;) &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 1~100 之间所有偶数，每行一个。</li>
+<li>输入 n，判断它能否同时被 2 和 3 整除。</li>
+<li>输出 1~50 之内 5 的倍数。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 6</span>三目运算符：一句选答案</h3>
+    <div class="desc"><code>条件 ? 值1 : 值2</code>：条件为真选 <code>值1</code>，为假选 <code>值2</code>。本来要写好几行的 if-else，一行就能搞定。<br><b>口诀：</b>问号前是条件，冒号两边选一边。</div>
+<pre><code>int a, b; cin &gt;&gt; a &gt;&gt; b;
+cout &lt;&lt; (a &gt; b ? a : b) &lt;&lt; endl;   // 输出较大的</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用三目运算符输出两个数的较大值。</li>
+<li>用三目运算符把 0/1 转成 Yes/No 输出。</li>
+<li>输入分数，用三目运算符输出 Pass 或 Fail（≥60 及格）。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch6">
+  <div class="chapter-head">
+    <div class="chapter-no">06</div>
+    <div><h2>多路分支</h2><p class="chapter-intro">第六章把二选一升级成多条路：else if 阶梯、三个逻辑运算符、优先级和闰年判断。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>if-else if-else：像下楼梯</h3>
+    <div class="desc">多条路就用 <code>if → else if → else</code> 从上往下挨个问。<b>一旦某条成立，做完就走人，后面的全不再看！</b>所以条件要从严到宽排。<br><b>口诀：</b>if 打头，else if 排排站，else 收尾管全部。</div>
+<pre><code>int s; cin &gt;&gt; s;
+if (s &gt;= 90) cout &lt;&lt; &quot;A&quot;;
+else if (s &gt;= 80) cout &lt;&lt; &quot;B&quot;;
+else if (s &gt;= 60) cout &lt;&lt; &quot;C&quot;;
+else cout &lt;&lt; &quot;D&quot;;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入成绩，按 90/80/60 分档输出 A/B/C/D。</li>
+<li>把上题的 else if 顺序打乱会怎样？举一个分数说明。</li>
+<li>输入身高，按 <120、120~150、>150 分三档输出。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>逻辑运算符：与、或、非</h3>
+    <div class="desc"><code>&amp;&amp;</code>（与）：两边都真才真，像保险箱要两把钥匙；<code>||</code>（或）：一边真就真，像两个门铃按哪个都开；<code>!</code>（非）：把真假翻个面。</div>
+<pre><code>int x; cin &gt;&gt; x;
+if (x &gt;= 10 &amp;&amp; x &lt;= 20) cout &lt;&lt; &quot;in range&quot;;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>判断 x 是否在 10~20 之间（用 &amp;&amp;）。</li>
+<li>判断 x 是否小于 0 或大于 100（用 ||）。</li>
+<li>写出「x 不是偶数」的表达式（用 !）。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>短路求值：左边定局右边歇</h3>
+    <div class="desc"><code>&amp;&amp;</code> 左边为假，右边就不算了；<code>||</code> 左边为真，右边也不算。这叫短路。利用它可以写出安全代码：先判分母不为 0，再做除法。</div>
+<pre><code>int b; cin &gt;&gt; b;
+if (b != 0 &amp;&amp; 10 / b &gt; 2) cout &lt;&lt; &quot;ok&quot;;   // b=0 时不会做除法</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用短路防止除以 0：b 为 0 时跳过除法。</li>
+<li>表达式 (1>2) && (10/0>1) 会不会崩溃？为什么？</li>
+<li>写判断：x 非零且 x 的倒数大于 0.5。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>运算符优先级：排队有顺序</h3>
+    <div class="desc">从高到低：括号 → 单目(!) → 算术 → 关系 → &amp;&amp; → || → 赋值。拿不准就加括号，<b>括号永远最大</b>。</div>
+<pre><code>bool ok = (a &gt; 0 &amp;&amp; b &gt; 0) || c == 0;   // 括号让意思一目了然</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>给表达式 a>0 || b>0 && c>0 加括号，明确计算顺序。</li>
+<li>比较 !a==b 与 !(a==b) 的不同。</li>
+<li>写表达式：分数 ≥90 且有竞赛奖，或分数 ≥95。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>闰年判断：四年一闰</h3>
+    <div class="desc">普通闰年：能被 4 整除但不能被 100 整除；世纪闰年：能被 400 整除。合起来写成 <code>(y%4==0 &amp;&amp; y%100!=0) || y%400==0</code>。<br><b>口诀：</b>四年一闰，百年不闰，四百年再闰。</div>
+<pre><code>int y; cin &gt;&gt; y;
+if ((y % 4 == 0 &amp;&amp; y % 100 != 0) || y % 400 == 0)
+    cout &lt;&lt; &quot;leap year&quot;;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入年份，输出是不是闰年。</li>
+<li>判断 1900、2000、2024 分别是闰年吗？用程序验证。</li>
+<li>输入起止年份，统计其间有多少闰年。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch7">
+  <div class="chapter-head">
+    <div class="chapter-no">07</div>
+    <div><h2>字符与switch</h2><p class="chapter-intro">第七章认识字符的真面目（ASCII 码），学会大小写转换、字符范围判断，以及 switch 开关。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>ASCII：字符也有学号</h3>
+    <div class="desc">电脑只认数字，所以每个字符都有一个编号，叫 ASCII 码。<code>'A'</code> 是 65，<code>'a'</code> 是 97，<code>'0'</code> 是 48。<b>口诀：</b>大 A 六五，小 a 九七，数字零头四十八。</div>
+<pre><code>cout &lt;&lt; (int)&#x27;A&#x27; &lt;&lt; &quot; &quot; &lt;&lt; (int)&#x27;a&#x27; &lt;&lt; &quot; &quot; &lt;&lt; (int)&#x27;0&#x27; &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输出字符 'A'、'z'、'9' 对应的 ASCII 码。</li>
+<li>已知 'A' 是 65，推算 'C' 的 ASCII 码是多少？</li>
+<li>把 ASCII 码 66 转换成字符输出。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>char：装一个字符的小口袋</h3>
+    <div class="desc"><code>char</code> 变量装单个字符，要用<b>单引号</b>：<code>char c = 'A';</code>。双引号 <code>"A"</code> 是一串字符（字符串），不能放进 char。<br><b>口诀：</b>单引号装一个，双引号装一串。</div>
+<pre><code>char c;
+cin &gt;&gt; c;
+cout &lt;&lt; c &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>读入一个字符，把它原样输出。</li>
+<li>定义 char 变量分别存 'A' 和 '!'，输出它们。</li>
+<li>说说 char c = "A"; 为什么不对。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>字符会算加减法</h3>
+    <div class="desc">char 本质是个小整数，能直接加减。大写变小写加 32，小写变大写减 32：<code>'A' + 32</code> 是 <code>'a'</code>。想按字符输出，结果要用 <code>(char)</code> 转回去。</div>
+<pre><code>char c = &#x27;A&#x27;;
+cout &lt;&lt; (char)(c + 32) &lt;&lt; endl;   // a</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入大写字母，输出对应的小写字母。</li>
+<li>输入小写字母，输出对应的大写字母。</li>
+<li>输出 'A' + 1 的结果，为什么不是字母 B？</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>判断字符范围</h3>
+    <div class="desc">比较字符其实比的是 ASCII 编号。大写 A~Z、小写 a~z、数字 0~9 各自连成一段。判断写成 <code>c &gt;= 'A' &amp;&amp; c &lt;= 'Z'</code>。</div>
+<pre><code>char c; cin &gt;&gt; c;
+if (c &gt;= &#x27;0&#x27; &amp;&amp; c &lt;= &#x27;9&#x27;) cout &lt;&lt; &quot;digit&quot;;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入字符，判断它是不是小写字母。</li>
+<li>输入字符，判断它是不是数字字符。</li>
+<li>输入字符，判断它是字母还是数字（用 || 连接两段范围）。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>switch：多路小开关与 break</h3>
+    <div class="desc"><code>switch(值)</code> 根据一个值跳到对应的 <code>case</code>。<b>每个 case 末尾都要写 break</b>，不然会「穿透」一路滑下去；<code>default</code> 兜底所有没匹配的情况。</div>
+<pre><code>int day; cin &gt;&gt; day;
+switch (day) {
+    case 1: cout &lt;&lt; &quot;Mon&quot;; break;
+    case 2: cout &lt;&lt; &quot;Tue&quot;; break;
+    default: cout &lt;&lt; &quot;other&quot;;
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 1~7，用 switch 输出对应星期几。</li>
+<li>故意去掉一个 break，观察「穿透」现象并说明后果。</li>
+<li>输入成绩等级 A/B/C，用 switch 输出对应的评价。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch8">
+  <div class="chapter-head">
+    <div class="chapter-no">08</div>
+    <div><h2>综合训练2</h2><p class="chapter-intro">第八章用真题检验分支和字符：专治 = 与 == 混淆、else if 隐含前提、忘写 break 这些老毛病。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>= 与 ==：装水和比对</h3>
+    <div class="desc">一个等号 <code>=</code> 是往杯子里倒水（赋值），两个等号 <code>==</code> 是问两杯水一样多吗（比较）。<code>if(a = 3)</code> 永远为真，因为它在倒水不是在问话。</div>
+<pre><code>int a = 3;
+if (a == 3) cout &lt;&lt; &quot;equal&quot;;   // 对
+if (a = 3) cout &lt;&lt; &quot;always true&quot;; // 坑！</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>找出代码 if(x = 5) 中的错误并改正。</li>
+<li>输入两个数，写程序判断它们是否相等。</li>
+<li>为什么常量写在左边能防这个错？试试 3 == a。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>else if：命中就停</h3>
+    <div class="desc">多路分支里，后面每条路都藏着「前面都不成立」这个前提。比如先判 ≥90 再判 ≥80，走到 ≥80 时说明已经 <90 了，不用再写范围上限。</div>
+<pre><code>if (s &gt;= 90) cout &lt;&lt; &quot;A&quot;;
+else if (s &gt;= 80) cout &lt;&lt; &quot;B&quot;;   // 隐含 s &lt; 90</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>写成绩分档程序，利用「隐含前提」简化条件。</li>
+<li>若把 s>=80 写在 s>=90 前面，85 分会判成什么？</li>
+<li>说明 else 到底兜住了哪些情况。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>拆位三句口诀复习</h3>
+    <div class="desc"><code>n % 10</code> 拿个位，<code>n / 10 % 10</code> 拿十位，<code>n / 100</code> 拿百位。读程序题里经常先拆位再判断，三步要形成条件反射。</div>
+<pre><code>int g = n % 10, s = n / 10 % 10, b = n / 100;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入三位数，判断个位和十位是否相同。</li>
+<li>输入三位数，输出各位数字之和。</li>
+<li>输入三位数，判断它是不是回文数。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>switch 穿透与 break</h3>
+    <div class="desc">忘写 break，程序会一路执行到底，直到遇见 break 或 switch 结束。这是考试高频陷阱。<br><b>口诀：</b>break 不写，电梯不停，一路滑到底。</div>
+<pre><code>switch (x) {
+    case 1: cout &lt;&lt; &quot;one&quot;;  // 少了 break 会继续往下滑
+    case 2: cout &lt;&lt; &quot;two&quot;; break;
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>给一段 switch 代码补上所有缺失的 break。</li>
+<li>输入 1，观察有/无 break 时输出有什么不同。</li>
+<li>什么情况下可以故意不加 break（多个 case 共用一段代码）？</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>字符加减后变数字</h3>
+    <div class="desc"><code>'A' + 1</code> 得到的是数字 66，不是字母 B。因为字符一参与运算就升级成整数。想回到字母，要用 <code>(char)</code> 抱一下。</div>
+<pre><code>cout &lt;&lt; &#x27;A&#x27; + 1 &lt;&lt; endl;        // 66
+cout &lt;&lt; (char)(&#x27;A&#x27; + 1) &lt;&lt; endl;  // B</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>写出把小写字母转大写的代码。</li>
+<li>表达式 '0' + 5 的结果是多少？对应什么字符？</li>
+<li>说明为什么输出字符时要强制转换。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch9">
+  <div class="chapter-head">
+    <div class="chapter-no">09</div>
+    <div><h2>for循环</h2><p class="chapter-intro">第九章让程序开始跑圈：for 三段式、变量作用域、++ 与 --，还有循环退出时的终值陷阱。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>for 循环三段式</h3>
+    <div class="desc"><code>for (初始化; 条件; 更新) { 循环体 }</code>。执行顺序：初始化一次 → 查条件 → 跑循环体 → 更新 → 再查条件……像操场跑圈，先定起点、终点和每一步。<br><b>口诀：</b>起点、终点、迈一步，先看条件再跑步。</div>
+<pre><code>for (int i = 1; i &lt;= 5; i++) {
+    cout &lt;&lt; i &lt;&lt; &quot; &quot;;
+}   // 1 2 3 4 5</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用 for 输出 1 到 10。</li>
+<li>用 for 输出 10 到 1（倒着数）。</li>
+<li>用 for 输出 1~100 之间所有 3 的倍数。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>全局变量与局部变量</h3>
+    <div class="desc">写在 main 外面的叫全局变量，系统自动给它初值 0；写在函数内部的局部变量，<b>不初始化就是随机垃圾值</b>。所以求和、计数的变量一定要自己写 <code>= 0</code>。</div>
+<pre><code>int g;          // 全局，自动是 0
+int main() {
+    int s;      // 局部，随机值！
+    int t = 0;  // 正确写法
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>写程序验证局部变量不初始化时的值（多运行几次）。</li>
+<li>把求和变量 sum 忘了清零，结果会怎样？</li>
+<li>说明全局变量和局部变量的初始值区别。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>++ 与 -- 的前后位置</h3>
+    <div class="desc"><code>a++</code>：先用旧值再加 1（先拍照再变帅）；<code>++a</code>：先加 1 再用新值（先换衣服再拍照）。在 for 的更新位置，<code>i++</code> 和 <code>++i</code> 效果一样。</div>
+<pre><code>int a = 5;
+cout &lt;&lt; a++ &lt;&lt; &quot; &quot; &lt;&lt; a &lt;&lt; endl;   // 5 6
+int b = 5;
+cout &lt;&lt; ++b &lt;&lt; &quot; &quot; &lt;&lt; b &lt;&lt; endl;   // 6 6</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>写出 a=3 时 a++ 和 ++a 分别输出什么。</li>
+<li>在 for 循环里用 ++i 代替 i++，结果会变吗？</li>
+<li>写表达式让变量先加 1 再参与运算。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>循环 + 判断：筛豆子</h3>
+    <div class="desc">循环负责「挨个看」，if 负责「留不留」。两者配合就能做计数、筛选类问题。比如找 1~100 里 3 的倍数，就是循环 + <code>if (i % 3 == 0) cnt++;</code>。</div>
+<pre><code>int cnt = 0;
+for (int i = 1; i &lt;= 100; i++)
+    if (i % 3 == 0) cnt++;
+cout &lt;&lt; cnt &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>统计 1~100 中偶数的个数。</li>
+<li>输出 1~100 中所有个位为 7 的数。</li>
+<li>统计 1~100 中既能被 3 又能被 5 整除的数。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>终值陷阱：出循环 i 多一步</h3>
+    <div class="desc"><code>for (i = 1; i &lt;= 5; i++)</code> 跑完后，i 是 <b>6</b> 不是 5！因为它先变成 6，发现不满足条件才停。记住：第一个不合格的数才是让循环停下的数。</div>
+<pre><code>int i;
+for (i = 1; i &lt;= 5; i++) {}
+cout &lt;&lt; i &lt;&lt; endl;   // 6</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>写出 for(i=0; i<10; i++) 结束后的 i 值。</li>
+<li>循环 i 从 1 到 n，结束后 i 是多少？</li>
+<li>利用这个特点，写一个找「第一个 ≥100 的数」的程序。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch10">
+  <div class="chapter-head">
+    <div class="chapter-no">10</div>
+    <div><h2>循环控制</h2><p class="chapter-intro">第十章装备两个遥控按钮：continue 跳过本次、break 直接刹车，再加 bool 小旗子和读程序追踪法。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>continue：跳过本次接着跑</h3>
+    <div class="desc"><code>continue</code> 跳过循环体剩下的代码，直接去做更新、判下一次循环。像扫地机器人绕开小石头，不停下整段工作。<br><b>口诀：</b>continue 跳本次，下次照样跑。</div>
+<pre><code>for (int i = 1; i &lt;= 10; i++) {
+    if (i % 3 == 0) continue;
+    cout &lt;&lt; i &lt;&lt; &quot; &quot;;   // 1 2 4 5 7 8 10
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输出 1~20 中所有不是 4 的倍数的数。</li>
+<li>用 continue 输出 1~100 中个位不是 0 的数。</li>
+<li>说说 continue 执行后，循环的更新语句还会不会执行。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>break：猛刹车，循环全停下</h3>
+    <div class="desc"><code>break</code> 立即跳出当前这一层循环，后面的次数全不跑了。像电梯到楼层门一开你就出去。<br><b>口诀：</b>break 猛刹车，循环全停下。注意它只影响最里层循环。</div>
+<pre><code>for (int i = 1; ; i++) {
+    if (i &gt; 100 &amp;&amp; i % 7 == 0) {
+        cout &lt;&lt; i;   // 105
+        break;
+    }
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>找第一个大于 50 的 7 的倍数，找到就 break。</li>
+<li>比较 break 和 continue 的作用，各写一句话。</li>
+<li>嵌套循环里 break 会影响外层循环吗？</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>bool flag：小旗子标记法</h3>
+    <div class="desc">竞赛常用套路：先假设一个状态（如 found = true），循环里发现证据就翻转并 break，结束后按旗子下结论。像先假设糖葫芦都甜，发现酸的就改旗。<br><b>口诀：</b>bool 旗子举，先猜后改准。</div>
+<pre><code>bool found = true;
+for (int i = 2; i * i &lt;= n; i++) {
+    if (n % i == 0) { found = false; break; }
+}
+cout &lt;&lt; (found ? &quot;YES&quot; : &quot;NO&quot;) &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用 flag 判断 n 是不是质数。</li>
+<li>用 flag 判断一串数里有没有负数。</li>
+<li>找第一个满足条件的数，没找到时输出 None。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>找因数与最小因数</h3>
+    <div class="desc">从 2 开始从小到大试，第一个能整除 n 的就是最小因数，找到就 break；找所有因数就不要 break。判断质数时试到 <code>i * i &lt;= n</code> 就够了，因为因子成对出现。</div>
+<pre><code>for (int i = 2; i &lt;= n; i++) {
+    if (n % i == 0) { cout &lt;&lt; i &lt;&lt; endl; break; }
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输出 n 的最小因数（大于 1）。</li>
+<li>输出 n 的所有因数。</li>
+<li>用 i*i<=n 的方法判断质数，并说明为什么不用试到 n。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>读程序题：逐次列表追踪</h3>
+    <div class="desc">遇到含 break/continue 的读程序题，别靠脑算。拿张纸列表格，一行一行记下 i 的值和动作（输出/跳过/停）。<b>逐次追踪是万能解法，比脑算可靠十倍。</b></div>
+<pre><code>for (int i = 0; i &lt; 10; i++) {
+    if (i == 5) break;
+    if (i % 2 == 0) continue;
+    cout &lt;&lt; i;
+}   // 输出 13</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用表格追踪上段代码的输出。</li>
+<li>追踪含 continue 的循环，列出每次 i 和动作。</li>
+<li>自己编一段含 break/continue 的代码，让同桌追踪输出。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch11">
+  <div class="chapter-head">
+    <div class="chapter-no">11</div>
+    <div><h2>求和计数</h2><p class="chapter-intro">第十一章是统计问题的黄金组合：累加器、计数器、平均数、因子和，还有找最大最小的擂台法。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>累加求和：存钱罐</h3>
+    <div class="desc"><code>sum</code> 就是存钱罐，进循环前先清零 <code>sum = 0;</code>，每读一个数就 <code>sum += x;</code>。不清零，罐子里是垃圾数，答案全错。<br><b>口诀：</b>罐子先清零，边读边往里。</div>
+<pre><code>int n, sum = 0;
+for (int i = 0; i &lt; n; i++) {
+    int x; cin &gt;&gt; x;
+    sum += x;
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n 个数，输出它们的和。</li>
+<li>求 1 到 100 所有偶数的和。</li>
+<li>把 sum 换成 long long，求 1 到 100000 的和。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>平均数：先变身再除</h3>
+    <div class="desc">平均数 = 总和 ÷ 个数。整数除整数会把小数砍掉，先把 sum 变成 <code>double</code>（如 <code>(double)sum / n</code>）再除。<br><b>口诀：</b>求平均，先变身，整数一除丢小数。</div>
+<pre><code>double avg = (double)sum / n;
+cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; avg &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n 个成绩，输出平均分（保留 2 位）。</li>
+<li>输入 3 个整数，求精确平均值。</li>
+<li>说说为什么 sum/n 和 (double)sum/n 结果不同。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>因子和：找朋友再相加</h3>
+    <div class="desc">因子就是能整除 n 的数。从 1 到 n 挨个试，<code>n % i == 0</code> 的就是因子，加进 <code>factorSum</code>。<br><b>口诀：</b>除尽是朋友，见一个加一个。</div>
+<pre><code>int fs = 0;
+for (int i = 1; i &lt;= n; i++)
+    if (n % i == 0) fs += i;
+cout &lt;&lt; fs &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n，输出它所有正因子之和。</li>
+<li>输入 n，输出因子个数。</li>
+<li>判断 n 是不是完全数（因子和等于 n 本身，不含 n）。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>计数器：举手统计</h3>
+    <div class="desc"><code>cnt</code> 数「有几个符合条件」：<code>if (x % 2 == 0) cnt++;</code>。累加器管「总共多少」，计数器管「有几个」，一次循环可以同时搞定。</div>
+<pre><code>int cnt = 0;
+for (int i = 1; i &lt;= 100; i++)
+    if (i % 2 == 0) cnt++;
+cout &lt;&lt; cnt &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n 个数，统计其中正数的个数。</li>
+<li>统计 1~100 中 3 的倍数个数。</li>
+<li>同时统计一组数的和与其中偶数的个数。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>擂台法：赢了我才换人</h3>
+    <div class="desc">求最大值：第一个数先上台当擂主，后面的来挑战，更大就换人。<b>擂主初值别写 0！</b>全是负数时会错。用 <code>INT_MIN</code> 当最大值擂台、<code>INT_MAX</code> 当最小值擂台。</div>
+<pre><code>int mx = INT_MIN, mn = INT_MAX;
+for (...) {
+    if (x &gt; mx) mx = x;
+    if (x &lt; mn) mn = x;
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n 个数，输出最大值。</li>
+<li>输入 n 个数，输出最小值和最大值。</li>
+<li>为什么擂主不能初始化为 0？举全负数的例子。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch12">
+  <div class="chapter-head">
+    <div class="chapter-no">12</div>
+    <div><h2>综合训练3</h2><p class="chapter-intro">第十二章是循环大闯关：把三段式、清零、找因子、break/continue、终值陷阱这些考点再用真题过一遍。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>循环三段式想清楚</h3>
+    <div class="desc">每道循环题先问三句：从哪开始？到哪停？每步干啥？写清楚这三段，循环就成功一半。<br><b>口诀：</b>起点、终点、干什么，三段写清不犯错。</div>
+<pre><code>for (int i = 1; i &lt;= n; i++) { /* 做什么 */ }</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>写循环输出 1 到 n 的平方。</li>
+<li>写循环求 1 到 n 的乘积（n!）。</li>
+<li>用 while 改写 for(i=1;i<=n;i++) 的循环。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>累加器必须清零</h3>
+    <div class="desc"><code>sum</code> 是存钱罐，进循环前必须倒空 <code>sum = 0;</code>。忘了清零，罐子里装的全是垃圾虫。数字很大时用 <code>long long</code>。<br><b>口诀：</b>存钱罐，先倒空，不清零就装垃圾虫。</div>
+<pre><code>long long sum = 0;   // 大存钱罐，先清零</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n 个数求和，故意忘清零，观察结果。</li>
+<li>用 long long 求 1 到 100000 的和。</li>
+<li>写程序统计输入数字的总和与平均值。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>找因子：余零才算</h3>
+    <div class="desc">因子判断就是 <code>n % i == 0</code>（余数为零就是整除），从 1 试到 n，是因子就 <code>cnt++</code>。<br><b>口诀：</b>从一试到 n，余零算因子，数到 cnt 里。</div>
+<pre><code>for (int i = 1; i &lt;= n; i++)
+    if (n % i == 0) cnt++;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n，输出因子个数。</li>
+<li>输出 n 的所有偶数因子。</li>
+<li>找出 1~100 中因子个数最多的数。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>break 与 continue 别混</h3>
+    <div class="desc"><code>break</code>：整个循环直接停；<code>continue</code>：只跳过这一轮。找「第一个」用 flag + break；没找到别忘输出 None。<br><b>口诀：</b>break 全撤走，continue 跳一回头。</div>
+<pre><code>bool ok = false;
+for (...) { if (条件) { ok = true; break; } }
+if (!ok) cout &lt;&lt; &quot;None&quot;;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>找第一个能被 7 整除且大于 100 的数。</li>
+<li>输出 1~50 中跳过所有 5 的倍数的剩余数。</li>
+<li>用表格追踪一段含 break/continue 的代码输出。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>终值陷阱：多一步才停</h3>
+    <div class="desc"><code>i &lt;= 5</code> 的循环出来时 i 是 6，因为 6 是第一个不满足条件的数。叫号叫到 6 发现超了才喊停。<br><b>口诀：</b>出循环，多一步，第一个不合格才停住。</div>
+<pre><code>for (i = 1; i &lt;= 5; i++) {}
+cout &lt;&lt; i;   // 6</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>写出 for(i=0;i<10;i++) 结束时的 i。</li>
+<li>用 while 实现相同的循环并比较终值。</li>
+<li>写程序找出第一个满足条件的数并利用终值。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch13">
+  <div class="chapter-head">
+    <div class="chapter-no">13</div>
+    <div><h2>while循环</h2><p class="chapter-intro">第十三章认识 while：不知道要跑几圈时用它，还有先干一次的 do-while 和偷懒神器复合赋值。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>while：只要…就一直做</h3>
+    <div class="desc">while 的意思是「只要条件成立，就一直做」。三要素拆开放：初始化在循环<b>外</b>，条件在<b>括号</b>里，更新在循环<b>内</b>。忘了写更新就死循环。<br><b>口诀：</b>外初始化、内更新，缺了更新死循环。</div>
+<pre><code>int i = 1;
+while (i &lt;= 5) {
+    cout &lt;&lt; i &lt;&lt; &quot; &quot;;
+    i++;   // 更新，不能忘！
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用 while 输出 1 到 10。</li>
+<li>用 while 求 1 到 n 的和。</li>
+<li>故意去掉 i++，观察死循环（及时停止程序）。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>do-while：先干活再看条件</h3>
+    <div class="desc"><code>do { ... } while (条件);</code> 先执行一次循环体，再判断条件，<b>至少执行一次</b>。注意 while 后面那个分号不能忘！像吃糖葫芦，先咬一口再问还想不想吃。</div>
+<pre><code>int x;
+do {
+    cin &gt;&gt; x;
+} while (x &lt;= 0);   // 至少读一次，直到读正数</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用 do-while 反复读整数，直到读到正数。</li>
+<li>while 和 do-while 在条件一开始就不成立时，各执行几次？</li>
+<li>写 do-while 输出 1~5，注意结尾分号。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>三种循环怎么选</h3>
+    <div class="desc"><b>口诀：</b>次数定 for，条件定 while，至少一次 do-while。知道跑几圈用 for；只知道「直到什么时候停」用 while；必须先干一次用 do-while。</div>
+<pre><code>for (int i = 0; i &lt; 10; i++) {}   // 跑 10 次
+while (n &gt; 0) {}                   // 直到 n 为 0
+do {} while (!ok);                 // 至少一次</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>分别用三种循环写输出 1~5 的程序。</li>
+<li>读用户输入直到输入 0 为止，选哪种循环？</li>
+<li>说出 for、while、do-while 各自适合的场景。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>复合赋值：偷懒神器</h3>
+    <div class="desc"><code>a += b</code> 就是 <code>a = a + b</code>，同理还有 <code>-=</code>、<code>*=</code>、<code>/=</code>、<code>%=</code>。循环里常用 <code>sum += x</code> 累加、<code>ji *= x</code> 累乘、<code>n /= 10</code> 去个位。</div>
+<pre><code>int sum = 0;
+sum += 5;   // 等价于 sum = sum + 5
+n /= 10;    // 去掉个位</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用 += 改写 sum = sum + x。</li>
+<li>用 %= 求一个数的个位。</li>
+<li>写程序用 *= 计算 5 的阶乘。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch14">
+  <div class="chapter-head">
+    <div class="chapter-no">14</div>
+    <div><h2>短除法与数位处理</h2><p class="chapter-intro">第十四章是竞赛常用套路：while(t--) 处理多组数据、短除法拆位、数位统计、逆序数与回文数。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>while(t--)：竞赛秘密武器</h3>
+    <div class="desc">题目说「有 T 组数据」，就用 <code>while (t--)</code>：先拿 t 判断真假，再让 t 减 1，转 T 圈。<br><b>口诀：</b>t 减一，转一圈，减到零，就停战。</div>
+<pre><code>int t; cin &gt;&gt; t;
+while (t--) {
+    int n; cin &gt;&gt; n;
+    // 处理每组数据
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 T，接着输入 T 个数，逐个输出。</li>
+<li>写程序计算 T 组数据的和。</li>
+<li>说说 while(t--) 和 for(i=0;i<t;i++) 的区别。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>短除法拆位：剥竹笋</h3>
+    <div class="desc"><code>n % 10</code> 拿个位，<code>n / 10</code> 去个位，循环到 n 为 0。1234 → 拿 4 剩 123 → 拿 3 剩 12 → 拿 2 剩 1 → 拿 1 剩 0。<br><b>口诀：</b>模十取尾，除十去尾，n 到零才算完。</div>
+<pre><code>while (n &gt; 0) {
+    int d = n % 10;
+    n /= 10;
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n，逐行输出它的每一位数字。</li>
+<li>输入 n，统计它是几位数。</li>
+<li>拆位前为什么要先保存 temp = n？</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>数位和与数位最大值</h3>
+    <div class="desc">在拆位模板里加一行就变功能：数位和 <code>s += n % 10;</code>，数位最大值 <code>mx = max(mx, n % 10);</code>，数位积 <code>ji *= n % 10;</code>。模板不变，改一句就行。</div>
+<pre><code>int s = 0, mx = 0;
+while (n &gt; 0) {
+    s += n % 10;
+    mx = max(mx, n % 10);
+    n /= 10;
+}</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n，输出它的数位和。</li>
+<li>输入 n，输出它的最大数位。</li>
+<li>输入 n，输出它的数位积（注意含 0 的情况）。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>逆序数：乘十加尾</h3>
+    <div class="desc">拼逆序数只需一句：<code>rev = rev * 10 + n % 10;</code>，旧结果先挤左边，新个位站末尾。1234 → 4 → 43 → 432 → 4321。</div>
+<pre><code>int rev = 0;
+while (n &gt; 0) {
+    rev = rev * 10 + n % 10;
+    n /= 10;
+}
+cout &lt;&lt; rev &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n，输出它的逆序数。</li>
+<li>输入一个三位数，输出反转后的数。</li>
+<li>说说 120 反转后为什么是 21 而不是 021。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 5</span>回文数与数字 0 的坑</h3>
+    <div class="desc">回文数正读反读一样（121、2332），判断只要 <code>rev == n</code>。<b>大坑：</b>拆位用 <code>while(n &gt; 0)</code>，n=0 时一次都不跑，问「0 里有没有数字 0」要单独判断。</div>
+<pre><code>int temp = n, rev = 0;
+while (temp &gt; 0) { rev = rev*10 + temp%10; temp /= 10; }
+cout &lt;&lt; (rev == n ? &quot;YES&quot; : &quot;NO&quot;) &lt;&lt; endl;</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>输入 n，判断它是不是回文数。</li>
+<li>统计 1~1000 中回文数的个数。</li>
+<li>写程序判断数字 n 里是否含有数字 0，注意 n=0 的特判。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<section class="chapter" id="ch15">
+  <div class="chapter-head">
+    <div class="chapter-no">15</div>
+    <div><h2>C风格输入输出</h2><p class="chapter-intro">第十五章请出 C 语言老将 printf / scanf：占位符、取地址符 &amp;、宽度补零和精度控制。</p></div>
+  </div>
+  <article class="point">
+    <h3><span class="idx">知识点 1</span>printf：占位符对号入座</h3>
+    <div class="desc"><code>printf("格式字符串", 变量...);</code> 里用占位符占位置：<code>%d</code> 配 int，<code>%lld</code> 配 long long，<code>%c</code> 配 char，<code>%f</code> 配 double（printf 输出小数就是 %f），<code>%%</code> 输出一个百分号。类型要对号入座。</div>
+<pre><code>int a = 5;
+double x = 3.14159;
+printf(&quot;a = %d, x = %.2f\n&quot;, a, x);   // a = 5, x = 3.14</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用 printf 输出整数、小数和字符各一个。</li>
+<li>printf 输出 double 用什么占位符？scanf 读入 double 呢？</li>
+<li>用 printf 输出一行 100% 的字符串。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 2</span>scanf：别忘取地址 &</h3>
+    <div class="desc"><code>scanf("%d", &amp;a);</code> 变量前必须加 <code>&amp;</code>，表示「把读到的数放到这个变量的地址里」。漏写 &amp; 程序会崩溃。格式符之间的空格可有可无，输入按空白分隔。</div>
+<pre><code>int a, b;
+scanf(&quot;%d%d&quot;, &amp;a, &amp;b);
+double x;
+scanf(&quot;%lf&quot;, &amp;x);   // double 读入用 %lf</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>用 scanf 读入两个整数并输出它们的和。</li>
+<li>用 scanf 读入一个 double，输出它（printf 用 %f）。</li>
+<li>漏写 & 会发生什么？为什么？</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 3</span>宽度、补零与精度</h3>
+    <div class="desc"><code>%5d</code> 右对齐占 5 格，<code>%-5d</code> 左对齐，<code>%05d</code> 前面补零，<code>%.2f</code> 保留 2 位小数，<code>%6.2f</code> 共占 6 格、其中 2 位小数。做时间、日期排版特别好用。</div>
+<pre><code>printf(&quot;%05d\n&quot;, 42);        // 00042
+printf(&quot;%02d:%02d\n&quot;, 9, 5);  // 09:05
+printf(&quot;%.2f\n&quot;, 3.14159);    // 3.14</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>把整数 7 按宽度 4 右对齐输出。</li>
+<li>把 9 时 5 分输出成 09:05。</li>
+<li>输出小数 3.14159，要求共占 8 格、保留 3 位小数。</li>
+</ol></div>
+  </article>
+  <article class="point">
+    <h3><span class="idx">知识点 4</span>cin/cout 与 scanf/printf 怎么选</h3>
+    <div class="desc">cin/cout 安全、不易写错，日常首选；printf/scanf 速度快，格式控制（补零、对齐、指定小数位）一步到位。题目要求精确排版时用 printf 更省事。</div>
+<pre><code>// 日常：cin &gt;&gt; x; cout &lt;&lt; x;
+// 排版：printf(&quot;%06.2f&quot;, x);</code></pre>
+    <div class="ex"><div class="ex-title">✏️ 练一练（3 题）</div><ol>
+<li>分别用 cin/cout 和 scanf/printf 写读入两数求和。</li>
+<li>什么时候更该用 printf 而不是 cout？</li>
+<li>把一段 printf 代码改写成 cout（提示：fixed + setprecision）。</li>
+</ol></div>
+  </article>
+<a class="back" href="#">↑ 返回目录</a>
+</section>
+<footer>本笔记依据 CSP01 OJ 第 1~15 章课程教案整理 · 仅供学习复习使用</footer>
+</div>
+</body>
+</html>
