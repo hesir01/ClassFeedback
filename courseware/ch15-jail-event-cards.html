@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIAGENT 05-15 · 监狱与最简事件卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+XiaoWei&family=JetBrains+Mono:wght@500;700;800&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (完整复制自 viewport-base.css)
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas; JS sets translate(...) scale(...) */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg { max-width: 100%; max-height: 100%; }
+
+/* 6. Presentation chrome outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* === THEME CHROME (outside stage) === */
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.slide{transition:opacity .45s ease,visibility 0s linear .45s;color:var(--paper)}
+.slide.active,.slide.visible{transition:opacity .45s ease,visibility 0s}
+.nav{position:fixed;z-index:50;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.nav button{font:700 18px 'Noto Sans SC',sans-serif;color:#1C2433;background:rgba(246,239,224,.96);border:2px solid rgba(228,181,75,.65);border-radius:999px;padding:10px 22px;cursor:pointer;box-shadow:4px 4px 0 rgba(0,0,0,.32);transition:transform .15s,box-shadow .15s,background .15s}
+.nav button:hover{transform:translate(-1px,-2px);box-shadow:6px 6px 0 rgba(200,64,44,.4);background:#fff}
+.nav button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.nav .counter{font-size:18px;color:#F6EFE0;min-width:94px;text-align:center;font-weight:700}
+body.editing .slide.active [contenteditable="true"]:hover{outline:2px dashed #E4B54B;outline-offset:4px;cursor:text}
+.edit-hint{position:fixed;z-index:80;top:14px;left:14px;background:rgba(246,239,224,.92);color:#1C2433;border-radius:8px;padding:9px 14px;font-size:13px;letter-spacing:.3px;opacity:0;pointer-events:none;transition:opacity .25s}
+body.editing .edit-hint{opacity:1;pointer-events:auto}
+@media (max-width:640px){.nav{bottom:14px;gap:10px}.nav button{font-size:15px;padding:8px 14px}.nav .counter{font-size:15px;min-width:74px}}
+
+/* === THEME: SEAL NIGHT / 封板之夜 === */
+:root{
+  --stage-bg:#0D1524;
+  --night:#0D1524;
+  --night2:#16213A;
+  --paper:#F6EFE0;
+  --paper2:#EFE4CC;
+  --ink:#1C2433;
+  --muted:#5A6474;
+  --nightmute:#8A93A6;
+  --gold:#E4B54B;
+  --gold-dark:#A9781F;
+  --red:#C8402C;
+  --red-dark:#A33020;
+  --teal:#2E8B7A;
+  --blue:#3E6FB0;
+  --line:#D8CBB2;
+  --card:#F6EFE0;
+}
+.slide{
+  background-color:var(--night);
+  background-image:
+    radial-gradient(circle at 50% -6%,rgba(228,181,75,.22),transparent 45%),
+    radial-gradient(circle at 88% 108%,rgba(62,111,176,.16),transparent 42%),
+    radial-gradient(rgba(228,181,75,.055) 1.3px,transparent 1.5px);
+  background-size:auto,auto,28px 28px;
+  background-position:center,center,0 0;
+}
+.slide::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:7px;
+  background:repeating-linear-gradient(180deg,var(--night2) 0 14px,transparent 14px 28px);
+  opacity:.6;pointer-events:none;
+}
+.slide::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:7px;
+  background:repeating-linear-gradient(180deg,var(--night2) 0 14px,transparent 14px 28px);
+  opacity:.6;pointer-events:none;
+}
+.slide-inner{position:absolute;inset:26px;border:1px dashed rgba(228,181,75,.24);border-radius:26px;pointer-events:none}
+
+/* header */
+.hd{position:absolute;left:80px;top:54px;right:80px;z-index:3}
+.kicker{display:inline-block;font:700 19px 'JetBrains Mono',monospace;letter-spacing:1px;color:var(--gold);background:rgba(228,181,75,.10);border:1px solid rgba(228,181,75,.42);border-radius:999px;padding:8px 16px}
+.hd h2{margin-top:18px;font:400 64px/1.2 'ZCOOL XiaoWei','Noto Serif SC',serif;letter-spacing:1px;color:var(--paper)}
+.underline{width:112px;height:7px;background:var(--gold);border-radius:4px;margin-top:18px;position:relative}
+.underline::after{content:'✦';position:absolute;right:-36px;top:-20px;color:var(--gold);font:400 34px 'Ma Shan Zheng',cursive}
+.sub{margin-top:14px;font:500 23px 'Noto Sans SC',sans-serif;color:var(--nightmute)}
+.sheet-no{position:absolute;right:80px;top:54px;background:rgba(246,239,224,.06);border:1px solid rgba(228,181,75,.38);border-radius:999px;padding:10px 20px;font:700 17px 'JetBrains Mono',monospace;color:#C9BA8D;box-shadow:3px 3px 0 rgba(0,0,0,.28)}
+.body{position:absolute;left:80px;right:80px;top:266px;bottom:225px;z-index:2}
+.foot{position:absolute;left:80px;right:80px;bottom:34px;display:flex;justify-content:space-between;font:600 14px 'JetBrains Mono',monospace;letter-spacing:.6px;color:#6E7890;z-index:3}
+
+/* cards (archival paper on night desk) */
+.grid{display:grid;gap:24px;height:100%}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:16px;box-shadow:9px 9px 0 rgba(0,0,0,.38);padding:28px 30px;overflow:hidden}
+.card.redtop{border-top:9px solid var(--red)}
+.card.greentop{border-top:9px solid var(--teal)}
+.card.bluetop{border-top:9px solid var(--blue)}
+.card.goldtop{border-top:9px solid var(--gold)}
+.card.flat{box-shadow:none}
+.card .label{font:700 16px 'JetBrains Mono',monospace;letter-spacing:1px;color:var(--red);margin-bottom:12px}
+.card h3{font:400 33px/1.3 'ZCOOL XiaoWei','Noto Serif SC',serif;color:var(--ink);margin-bottom:12px}
+.card p{font:400 21px/1.6 'Noto Sans SC',sans-serif;color:var(--muted)}
+.card p+p{margin-top:10px}
+.card .big{font:800 56px/1 'JetBrains Mono',monospace;color:var(--ink);margin:8px 0 12px}
+.card .big.red{color:var(--red)}
+.card .big.green{color:var(--teal)}
+.card .big.gold{color:var(--gold-dark)}
+.card .big.blue{color:var(--blue)}
+.card .num{font:800 20px 'JetBrains Mono',monospace;color:var(--red)}
+.tape{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);width:112px;height:28px;background:var(--gold);opacity:.92;border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.chip{display:inline-block;margin:6px 8px 0 0;padding:7px 15px;border-radius:999px;background:#FFE9E1;color:var(--red-dark);font:700 18px 'Noto Sans SC',sans-serif;border:1px solid #F2C6B9}
+.chip.green{background:#E4F5EF;color:var(--teal);border-color:#BCE7D9}
+.chip.blue{background:#E7F0FA;color:var(--blue);border-color:#C3D9EF}
+.chip.gold{background:#FFF2D4;color:#9A6A00;border-color:#F1D692}
+.strip{margin-top:22px;background:var(--card);border:2px solid var(--ink);border-left:9px solid var(--red);border-radius:14px;padding:18px 26px;font:500 21px/1.5 'Noto Sans SC',sans-serif;color:var(--ink);box-shadow:6px 6px 0 rgba(0,0,0,.3)}
+.strip.green{border-left-color:var(--teal)}
+.strip.gold{border-left-color:var(--gold)}
+.strip b{color:var(--ink);font-weight:900}
+
+/* seal stamp */
+.seal{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:150px;height:150px;border:4px solid var(--red);border-radius:50%;color:var(--red);transform:rotate(-12deg);font-family:'Ma Shan Zheng',cursive;box-shadow:inset 0 0 0 5px rgba(200,64,44,.16);flex:0 0 auto}
+.seal .s-mid{font-size:56px;line-height:1}
+.seal .s-sub{font-size:13px;letter-spacing:3px;margin-top:4px}
+.seal.lg{width:200px;height:200px}
+.seal.lg .s-mid{font-size:76px}
+
+/* cover */
+.cover-title{font:400 90px/1.16 'ZCOOL XiaoWei','Noto Serif SC',serif;color:var(--paper);margin-top:26px;letter-spacing:1px}
+.cover-title .hl{color:var(--gold)}
+.cover-sub{font:500 27px 'Noto Sans SC',sans-serif;color:var(--nightmute);margin-top:18px}
+.cover-tags{margin-top:26px}
+.cover-art{position:absolute;right:88px;top:186px;width:760px;height:660px}
+.board{position:relative;width:100%;height:100%;background:var(--card);border:3px solid var(--ink);border-radius:24px;box-shadow:16px 16px 0 rgba(0,0,0,.42);overflow:hidden}
+.board-top{height:84px;background:var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:#fff;font:700 22px 'JetBrains Mono',monospace;letter-spacing:1px}
+.board-top .dot{display:flex;gap:9px;align-items:center}
+.board-top .dot i{display:block;width:14px;height:14px;border-radius:50%;background:#fff;opacity:.85}
+.board-mid{padding:30px 40px;display:flex;align-items:center;gap:30px}
+.board-mid .t1{font:700 20px 'JetBrains Mono',monospace;letter-spacing:2px;color:var(--red)}
+.board-mid .t2{font:400 50px/1.1 'ZCOOL XiaoWei','Noto Serif SC',serif;color:var(--ink);margin-top:8px}
+.board-rows{padding:0 40px;display:flex;flex-direction:column;gap:13px}
+.brow{display:flex;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:13px 20px;font:700 21px 'Noto Sans SC',sans-serif;color:var(--ink)}
+.brow .tag{font:700 16px 'JetBrains Mono',monospace;color:var(--muted)}
+.brow .val{font:800 24px 'JetBrains Mono',monospace}
+.brow .val.green{color:var(--teal)}
+.brow .val.gold{color:#C88A00}
+.brow .val.red{color:var(--red)}
+.brow .val.teal{color:var(--teal)}
+.board-end{position:absolute;left:40px;right:40px;bottom:26px;border-top:2px dashed var(--line);padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.board-end .done{font:400 31px 'Ma Shan Zheng',cursive;color:var(--red);white-space:nowrap}
+.board-end small{font:600 16px 'JetBrains Mono',monospace;color:var(--muted)}
+
+/* timeline */
+.timeline{display:flex;align-items:flex-start;position:relative;padding-top:54px}
+.timeline::before{content:'';position:absolute;left:60px;right:60px;top:74px;height:4px;background:rgba(228,181,75,.28)}
+.tl{flex:1;text-align:center;position:relative;z-index:1}
+.tl .dot{width:44px;height:44px;border-radius:50%;margin:0 auto;background:transparent;border:4px solid rgba(228,181,75,.5);display:flex;align-items:center;justify-content:center;font:800 16px 'JetBrains Mono',monospace;color:var(--gold)}
+.tl.on .dot{background:var(--red);border-color:var(--gold);color:#fff;box-shadow:0 0 0 10px rgba(200,64,44,.18);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 20px rgba(200,64,44,.06)}}
+.tl h4{margin-top:22px;font:400 27px 'ZCOOL XiaoWei','Noto Serif SC',serif;color:var(--paper)}
+.tl p{margin-top:8px;font:400 19px 'Noto Sans SC',sans-serif;color:var(--nightmute)}
+.tl.on h4{color:var(--gold)}
+
+/* prompt bubble + notes */
+.bubble{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:11px 11px 0 rgba(0,0,0,.38);padding:40px 40px 30px;height:100%;overflow:hidden}
+.bubble .flag{position:absolute;top:-22px;left:44px;background:var(--red);color:#fff;border-radius:10px;padding:9px 20px;font:700 18px 'Noto Sans SC',sans-serif;letter-spacing:1px;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+.bubble p{font:400 21px/1.7 'Noto Sans SC',sans-serif;color:var(--ink)}
+.bubble mark{background:#FFE49A;border-radius:5px;padding:2px 7px;color:var(--ink);font-weight:700}
+.bubble .quote{font:700 17px 'JetBrains Mono',monospace;color:var(--red);margin-bottom:12px}
+.right-notes{display:flex;flex-direction:column;justify-content:center;gap:18px;height:100%}
+.note{display:flex;gap:16px;align-items:flex-start;border-bottom:1px dashed rgba(228,181,75,.3);padding-bottom:14px}
+.note .no{font:800 22px 'JetBrains Mono',monospace;color:var(--gold);flex:0 0 auto}
+.note p{font:500 20px/1.5 'Noto Sans SC',sans-serif;color:var(--nightmute)}
+.note:last-child{border-bottom:0}
+
+/* formula & table */
+.formula{background:var(--card);border:3px solid var(--ink);border-left:12px solid var(--gold);border-radius:16px;padding:28px 32px;box-shadow:8px 8px 0 rgba(0,0,0,.38)}
+.formula .f{font:800 44px/1.2 'JetBrains Mono',monospace;color:var(--ink)}
+.formula .f em{font-style:normal;color:var(--red)}
+.formula .cap{font:500 19px 'Noto Sans SC',sans-serif;color:var(--muted);margin-top:10px}
+table.rt{width:100%;border-collapse:collapse;font:500 20px 'Noto Sans SC',sans-serif;color:var(--muted)}
+table.rt th,table.rt td{border-bottom:2px solid var(--line);padding:15px 12px;text-align:left}
+table.rt th{font:700 17px 'JetBrains Mono',monospace;color:var(--red);letter-spacing:1px}
+table.rt td.money{font:800 22px 'JetBrains Mono',monospace;color:var(--ink)}
+table.rt td.code{font:700 19px 'JetBrains Mono',monospace;color:var(--ink)}
+table.rt tr:last-child td{border-bottom:0}
+table.rt.compact th,table.rt.compact td{padding:11px 10px}
+table.rt.compact{font-size:18px}
+
+/* flow / bflow */
+.bflow{display:flex;flex-direction:column;gap:12px;height:100%;justify-content:center}
+.bstep{display:flex;align-items:center;gap:18px;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px 22px;box-shadow:5px 5px 0 rgba(0,0,0,.32)}
+.bstep .lab{font:800 17px 'JetBrains Mono',monospace;color:var(--red);flex:0 0 52px}
+.bstep .txt{font:500 20px 'Noto Sans SC',sans-serif;color:var(--ink)}
+.bstep.hot{border-color:var(--red);border-left:9px solid var(--red)}
+.bstep.yes{border-left:9px solid var(--teal)}
+.bstep.out{border-color:var(--ink);background:var(--ink)}
+.bstep.out .lab,.bstep.out .txt{color:#fff}
+.bdown{font:400 22px 'Ma Shan Zheng',cursive;color:var(--gold);margin-left:66px;line-height:1}
+
+/* rules */
+.rule{display:flex;gap:18px;align-items:flex-start;margin-bottom:20px}
+.rule .rn{font:800 34px 'JetBrains Mono',monospace;color:var(--red);line-height:1}
+.rule p{font:700 22px/1.55 'Noto Sans SC',sans-serif;color:var(--ink)}
+.challenge{background:var(--card);border:3px dashed var(--red);border-radius:16px;padding:28px 30px;box-shadow:8px 8px 0 rgba(0,0,0,.38)}
+.challenge h3{font:400 30px 'ZCOOL XiaoWei','Noto Serif SC',serif;color:var(--red);margin-bottom:14px}
+.challenge p{font:500 20px/1.6 'Noto Sans SC',sans-serif;color:var(--muted)}
+
+/* reveal animation */
+.reveal{opacity:0;transform:translateY(26px);animation:rise .65s cubic-bezier(.2,.7,.2,1) forwards}
+.d1{animation-delay:.10s}.d2{animation-delay:.22s}.d3{animation-delay:.34s}.d4{animation-delay:.46s}.d5{animation-delay:.58s}.d6{animation-delay:.70s}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="edit-hint">编辑模式：点击文字直接改 · Ctrl+S 保存并下载</div>
+<div class="deck-viewport">
+<div class="deck-stage" id="deckStage">
+
+<!-- 01 封面 -->
+<section class="slide active visible">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">AIAGENT 05-15 · 第十五课</div>
+    <div class="cover-title reveal d2">监狱与<span class="hl">最简事件卡</span></div>
+    <div class="cover-sub reveal d3">MVP 收官 · 从「能玩」到「验收通过」的一站</div>
+    <div class="cover-tags reveal d4">
+      <span class="chip">状态暂停</span><span class="chip gold">卡 = 数据 + 分支</span><span class="chip green">验收标准先行</span><span class="chip blue">封板</span>
+    </div>
+  </div>
+  <div class="cover-art reveal d4">
+    <div class="board">
+      <div class="board-top"><span>ARCHIVE · 路线图第一站</span><span class="dot"><i></i><i></i><i></i></span></div>
+      <div class="board-mid">
+        <div class="seal"><span class="s-mid">封板</span><span class="s-sub">MVP 收官</span></div>
+        <div><div class="t1">MILESTONE 01</div><div class="t2">玩法封板</div></div>
+      </div>
+      <div class="board-rows">
+        <div class="brow"><span>监狱 · 状态暂停</span><span class="val teal">inJail</span></div>
+        <div class="brow"><span>卡池 · 数据 + 分支</span><span class="val gold">7 张</span></div>
+        <div class="brow"><span>自测 · 验收先行</span><span class="val red">3 局 + 六连</span></div>
+      </div>
+      <div class="board-end"><span class="done">第一站封板 ✓</span><small>90 MIN · 2–4 PLAYERS</small></div>
+    </div>
+  </div>
+  <div class="foot"><span>AIAGENT-05 · 代码工坊</span><span>封板之夜 · 数据说话</span></div>
+  <div class="sheet-no">NO.01 / 21</div>
+</section>
+
+<!-- 02 三件大事 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">TODAY · 今天通关三件事</div>
+    <h2 class="reveal d2">装两个「波动器」，再做一件更重要的事</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g4">
+      <div class="card redtop reveal d2"><div class="tape"></div><div class="label">PART 01</div><h3>监狱系统</h3><p>入狱、停回合、三条出狱路。</p><div class="big red">inJail</div><p>监狱是暂停，不是出局。</p></div>
+      <div class="card goldtop reveal d3"><div class="tape"></div><div class="label">PART 02</div><h3>机会命运卡</h3><p>七张卡，奖励 / 罚款 / 移动。</p><div class="big gold">7 张</div><p>一张卡 = 一行数据。</p></div>
+      <div class="card bluetop reveal d4"><div class="tape"></div><div class="label">PART 03</div><h3>闭环自测</h3><p>3 局无卡死 + 边界六连。</p><div class="big blue">六连</div><p>跑通一次，不叫测过。</p></div>
+      <div class="card greentop reveal d5"><div class="tape"></div><div class="label">MILESTONE</div><h3>MVP 封板</h3><p>路线图第一站贴满勾。</p><div class="big green">✓</div><p>四节课，一座里程碑。</p></div>
+    </div>
+    <div class="strip reveal d6"><b>一句话：</b>今天给棋盘装上监狱和命运两个「波动器」，再做一件比写功能更重要的事——按标准验收。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>02 / 21</span></div>
+  <div class="sheet-no">NO.02 / 21</div>
+</section>
+
+<!-- 03 热身回顾 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">CONNECT · 上节课回顾</div>
+    <h2 class="reveal d2">先接上节课的钩子</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card bluetop reveal d2"><div class="label">停留三分支 · 只认 owner</div><h3>无主 / 自己 / 他人</h3><p>无主 → 买地；自己 → 盖楼；他人 → 交租。</p><p>三分支漏一种，就是一个漏洞。</p></div>
+      <div class="card goldtop reveal d3"><div class="label">破产判定链</div><h3>现金变负，交给谁？</h3><p>现金变负 → 五折卖地到转正 → 卖光仍负才出局。</p><p>这条链挂在所有「让现金变少」的出口上。</p></div>
+    </div>
+    <div class="strip gold reveal d4"><b>诊断：</b>今天罚款卡能把人打负，谁接管？→ 上节课的<b>清算逻辑</b>。今天的监狱和卡，都要接着它，不许另写一套。</div>
+  </div>
+  <div class="foot"><span>CONNECT · 联系</span><span>03 / 21</span></div>
+  <div class="sheet-no">NO.03 / 21</div>
+</section>
+
+<!-- 04 路线图 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">ROADMAP · 路线图第一站</div>
+    <h2 class="reveal d2">四节课，走到「MVP 封板」</h2>
+    <div class="underline reveal d3"></div>
+    <div class="sub reveal d4">今天下课铃响之前，第一站要贴满勾。</div>
+  </div>
+  <div class="body">
+    <div class="timeline reveal d3">
+      <div class="tl"><div class="dot">5</div><h4>记录卡</h4><p>预言：见地就买先出局</p></div>
+      <div class="tl"><div class="dot">6</div><h4>色块棋盘</h4><p>40 格、掷骰、移动、领薪</p></div>
+      <div class="tl"><div class="dot">7</div><h4>买地染色</h4><p>字段、弹窗、owner 归属</p></div>
+      <div class="tl"><div class="dot">14</div><h4>完整可玩</h4><p>买地 · 收租 · 破产 · 胜负</p></div>
+      <div class="tl on"><div class="dot">15</div><h4>MVP 收官 ★</h4><p>监狱 · 事件卡 · 自测封板</p></div>
+      <div class="tl"><div class="dot">?</div><h4>联机</h4><p>两台电脑玩同一局</p></div>
+    </div>
+    <div class="strip reveal d5"><b>里程碑标准：</b>监狱、事件卡、自测封板三样齐，第一站贴满勾。封板不是「做完了」，是「按标准验收通过了」。</div>
+  </div>
+  <div class="foot"><span>CONNECT · 联系</span><span>04 / 21</span></div>
+  <div class="sheet-no">NO.04 / 21</div>
+</section>
+
+<!-- 05 监狱是暂停 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">M1 · M2 误概念粉碎</div>
+    <h2 class="reveal d2">监狱是「暂停」，不是「出局」</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card greentop reveal d2"><div class="label">正确 · 状态暂停 Skip Turn</div><h3>人还在局内，只是这一回合轮空</h3><div class="big green">inJail &gt; 0</div><p>资产不动、地产还在，蹲完出来继续收租。</p><span class="chip green">出狱满血归来</span></div>
+      <div class="card redtop reveal d3"><div class="label">翻车 · 误概念 M1</div><h3>进监狱 = 删号重来</h3><div class="big red">出局 ✕</div><p>根因：把「暂停」当成了「失败」。暂停只是少走几回合，资产分文不动。</p></div>
+    </div>
+    <div class="strip reveal d4"><b>M2 别认错：</b>狱中玩家的回合，日志要记「某某蹲第几回合」——这是<b>轮空</b>，正常；日志空白才是<b>真卡死</b>。红绿灯红灯时，城市没死机。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>05 / 21</span></div>
+  <div class="sheet-no">NO.05 / 21</div>
+</section>
+
+<!-- 06 双骰 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">DICE · 骰子升级</div>
+    <h2 class="reveal d2">一颗变两颗，为了「掷双数出狱」</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card bluetop reveal d2"><div class="label">两枚骰子</div><h3>各摇 1–6，步数相加</h3><div class="big blue">d1 + d2</div><p>d1、d2 各 1 + Math.floor(Math.random() * 6)，step = d1 + d2，页面显示两枚点数。</p></div>
+      <div class="card goldtop reveal d3"><div class="label">双数判定</div><h3>只用来判出狱</h3><div class="big gold">d1 === d2</div><p>两颗点数相同就是双数；平时走路照常相加，双数不额外多走。</p></div>
+    </div>
+    <div class="strip reveal d4"><b>为什么升级双骰？</b>因为「掷双数出狱」需要两枚骰子才有意义——一颗骰子没有「双数」这回事。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>06 / 21</span></div>
+  <div class="sheet-no">NO.06 / 21</div>
+</section>
+
+<!-- 07 监狱四条规则 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">RULES · 监狱四条规则</div>
+    <h2 class="reveal d2">一条条钉死，边界不模糊</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="bflow reveal d2">
+      <div class="bstep"><div class="lab">RULE 1</div><div class="txt">角 30「入狱」：踩中 → 直接传送到角 10，<b>inJail = 2</b>，日志写「某某被送进监狱」。</div></div>
+      <div class="bstep"><div class="lab">RULE 2</div><div class="txt">角 10「监狱」：踩中只是来探访，平安无事，不触发任何事件。</div></div>
+      <div class="bstep hot"><div class="lab">RULE 3</div><div class="txt">狱中玩家弹面板二选一：缴 ¥500 立即出狱正常走 / 赌双数——双数出狱按点数走，非双数回合结束、inJail 减 1。</div></div>
+      <div class="bstep"><div class="lab">RULE 4</div><div class="txt">蹲满（inJail 归 0）：强制缴 ¥500 出狱；没钱缴 → 现金打负，清算接管。</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>07 / 21</span></div>
+  <div class="sheet-no">NO.07 / 21</div>
+</section>
+
+<!-- 08 传送不等于移动 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">M4 · 传送 ≠ 移动</div>
+    <h2 class="reveal d2">保安带你走的路，不算你散步</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card greentop reveal d2"><div class="label">正确 · 传送不结算</div><h3>不领薪、不停留</h3><div class="big green">直接搬走</div><p>被扔进监狱那一下，只记「被送进监狱」，不领工资、不结算停留。</p></div>
+      <div class="card redtop reveal d3"><div class="label">翻车 · 误概念 M4</div><h3>传送当普通移动</h3><div class="big red">白领一次薪</div><p>把「传送到角 10」当成走格子，跨了起点就白领 ¥2000，还多结算一次。</p></div>
+    </div>
+    <div class="strip reveal d4"><b>提示词里专门钉一句</b>「传送不触发领薪与停留结算」——边界要提前钉死，不然 AI 会把传送当移动。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>08 / 21</span></div>
+  <div class="sheet-no">NO.08 / 21</div>
+</section>
+
+<!-- 09 监狱 Prompt -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">PROMPT 01 · 监狱（照着念就行）</div>
+    <h2 class="reveal d2">把规则说成大白话，AI 才不跑偏</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="bubble reveal d2">
+        <div class="flag">* 照着念就行</div>
+        <div class="quote">// 监狱 · 别动其他功能</div>
+        <p>把现在的一颗骰子换成两颗：各摇 1 到 6，<mark>步数是两个数加起来</mark>，页面显示两枚点数。角 30 踩中 <mark>直接搬到角 10 的监狱里</mark>，记「蹲两个回合」的标记，日志「被送进监狱」；<mark>这个「搬」不算走路，不领工资、不结算</mark>。角 10 踩中只是探访。轮到蹲监狱的玩家弹框：<mark>交 500 块马上出狱</mark>；或赌双数，<mark>两颗点数一样就出狱、按点数走</mark>，不一样就这回合结束、蹲的回合数减 1。<mark>蹲的回合数减到 0 就强制交 500 出狱</mark>，钱不够交上节课的清算。出狱后 <mark>把「蹲监狱」的标记清空</mark>，全程写日志。</p>
+      </div>
+      <div class="right-notes reveal d3">
+        <div class="note"><div class="no">01</div><p>「别动其他功能」——防 AI 重写整盘棋。</p></div>
+        <div class="note"><div class="no">02</div><p>「这个搬不算走路」——钉死传送不领薪。</p></div>
+        <div class="note"><div class="no">03</div><p>「不一样就回合结束」——非双数只蹲不飞。</p></div>
+        <div class="note"><div class="no">04</div><p>「出狱后标记清空」——防刚出狱又被抓回去。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>PROMPT · 提示词</span><span>09 / 21</span></div>
+  <div class="sheet-no">NO.09 / 21</div>
+</section>
+
+<!-- 10 监狱三验收 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">CHECK · 三条出狱路</div>
+    <h2 class="reveal d2">一条条演给同桌看</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card greentop reveal d2"><div class="label">路 01</div><h3>缴费出狱</h3><div class="big green">¥500</div><p>入狱后缴 ¥500，立即出狱，正常掷骰走人。</p></div>
+      <div class="card goldtop reveal d3"><div class="label">路 02</div><h3>赌双数出狱</h3><div class="big gold">d1 === d2</div><p>连续赌双数，直到双数出现，按点数出狱移动。</p></div>
+      <div class="card redtop reveal d4"><div class="label">路 03</div><h3>蹲满强制缴</h3><div class="big red">inJail → 0</div><p>控制台把 inJail 改成 1 再赌失败，下回合必须强制缴费。</p></div>
+    </div>
+    <div class="strip reveal d5"><b>全程核对两件事：</b>狱中玩家现金、地产<b>分文不动</b>；出狱有几条路，<b>inJail 就要有几处清零</b>。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>10 / 21</span></div>
+  <div class="sheet-no">NO.10 / 21</div>
+</section>
+
+<!-- 11 卡=数据+分支 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">M3 · 卡 = 数据 + 分支</div>
+    <h2 class="reveal d2">一行字，卡就成立了</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="reveal d2">
+        <div class="formula"><div class="f">卡 = { <em>text</em>, <em>kind</em>, <em>value</em> }</div><div class="cap">text 卡上写什么字 · kind 哪一类（bonus / penalty / move）· value 数值多少。</div></div>
+        <div class="strip green" style="margin-top:20px"><b>控制台加一行数据</b>，卡池立刻多一张卡——数据是本体，美术是素材站的事。</div>
+      </div>
+      <div class="card redtop reveal d3"><div class="label">翻车 · 误概念 M3</div><h3>先画一张漂亮卡片</h3><div class="big red">UI 先行 ✕</div><p>没有图片、没有翻牌动画——一行字加一个「执行」按钮，卡就成立了。</p><p>先把数据跑通，美术留给素材站。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>11 / 21</span></div>
+  <div class="sheet-no">NO.11 / 21</div>
+</section>
+
+<!-- 12 七张卡池 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">POOL · 七张起步</div>
+    <h2 class="reveal d2">先看数据，一行就是一张卡</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card reveal d2" style="flex:1">
+      <div class="tape"></div>
+      <table class="rt compact">
+        <tr><th>卡面文字</th><th>kind</th><th>value</th></tr>
+        <tr><td>银行发奖金</td><td class="code">bonus</td><td class="money" style="color:var(--teal)">+500</td></tr>
+        <tr><td>中了小彩票</td><td class="code">bonus</td><td class="money" style="color:var(--teal)">+1000</td></tr>
+        <tr><td>违章停车罚款</td><td class="code">penalty</td><td class="money" style="color:var(--red)">−300</td></tr>
+        <tr><td>汽车大修</td><td class="code">penalty</td><td class="money" style="color:var(--red)">−500</td></tr>
+        <tr><td>搭上顺风车</td><td class="code">move</td><td class="money">前进 3 格</td></tr>
+        <tr><td>一时迷路</td><td class="code">move</td><td class="money">后退 2 格</td></tr>
+        <tr><td>想家了，回家</td><td class="code">move</td><td class="money">移动到起点</td></tr>
+      </table>
+    </div>
+    <div class="strip gold reveal d4"><b>最深的坑在 move 类：</b>「前进 3 格」直接改坐标，会丢三样东西——逐格跳、跨起点薪资、终点停留结算。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>12 / 21</span></div>
+  <div class="sheet-no">NO.12 / 21</div>
+</section>
+
+<!-- 13 卡池 Prompt -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">PROMPT 02 · 卡池（照着念就行）</div>
+    <h2 class="reveal d2">三个字段一张卡，move 必须走原路</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="bubble reveal d2">
+        <div class="flag">* 照着念就行</div>
+        <div class="quote">// 卡池 · 别动其他功能</div>
+        <p>建一个 <mark>卡片的列表</mark>，每张卡 <mark>三个信息：写什么字、哪一类、数值多少</mark>，分「发钱 / 扣钱 / 走路」三类。先放七张：+500、+1000、−300、−500、前进 3 格、后退 2 格、<mark>移动到起点</mark>。踩到机会格或命运格，<mark>从列表里随机抽一张</mark>，弹框显示文字和「执行」按钮。发钱 / 扣钱直接加减钱写日志，<mark>扣成负数交清算</mark>；走路 <mark>调用和摇骰子一样的「移动」动作</mark>——逐格跳、过起点领薪、终点结算全生效。执行后 <mark>放回列表</mark>。</p>
+      </div>
+      <div class="right-notes reveal d3">
+        <div class="note"><div class="no">01</div><p>「三个信息」——数据驱动，不先做图片。</p></div>
+        <div class="note"><div class="no">02</div><p>「和摇骰子一样的移动动作」——钉死走路不抄近道。</p></div>
+        <div class="note"><div class="no">03</div><p>「扣成负数交清算」——不写第二套账。</p></div>
+        <div class="note"><div class="no">04</div><p>「放回列表」——保证能重复抽到。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>PROMPT · 提示词</span><span>13 / 21</span></div>
+  <div class="sheet-no">NO.13 / 21</div>
+</section>
+
+<!-- 14 卡池三验收 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">CHECK · 卡池三验收</div>
+    <h2 class="reveal d2">三个动作，卡才算真生效</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card greentop reveal d2"><div class="label">TEST 01</div><h3>每种 kind 生效</h3><p>至少各抽到一次：现金加、现金减、位置动。</p><div class="big green">3 / 3</div></div>
+      <div class="card goldtop reveal d3"><div class="label">TEST 02</div><h3>移动到起点</h3><p>棋子摆 35 号再抽「回家」，薪资必须到账。</p><div class="big gold">¥ +2000</div></div>
+      <div class="card bluetop reveal d4"><div class="label">TEST 03</div><h3>自加一张卡</h3><p>亲手写一张（如「罚款 1000」）进数组，看它能不能被抽到。</p><div class="big blue">+1 卡</div></div>
+    </div>
+    <div class="strip reveal d5"><b>同桌互考：</b>抽到「修车 −500」时现金只剩 200，会发生什么？→ 变 −300，触发清算，卖地或出局。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>14 / 21</span></div>
+  <div class="sheet-no">NO.14 / 21</div>
+</section>
+
+<!-- 15 自测 Prompt -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">PROMPT 03 · 自测清单（照着念就行）</div>
+    <h2 class="reveal d2">让 AI 帮列清单，别让 AI 代劳测试</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="bubble reveal d2">
+        <div class="flag">* 照着念就行</div>
+        <div class="quote">// 自测清单 · 只要清单不要代码</div>
+        <p>我的大富翁现在能玩了：40 格棋盘、两颗骰子走路、过起点领薪、买地、盖楼、收租、破产清算、监狱、机会命运卡。<mark>帮我列一份检查清单</mark>，用来自己测试是不是真做好了。要求：覆盖<mark>「连着玩 3 局都不卡住」</mark>；再列<mark>至少 6 个边边角角的特殊情况</mark>，每条写清<mark>我该怎么操作、应该看到什么结果</mark>。只要清单，不要代码。</p>
+      </div>
+      <div class="right-notes reveal d3">
+        <div class="note"><div class="no">01</div><p>「连着 3 局」——重复才暴露偶发问题。</p></div>
+        <div class="note"><div class="no">02</div><p>「边边角角」——逼出边界用例，别只测主路。</p></div>
+        <div class="note"><div class="no">03</div><p>「怎么操作、看到什么」——清单要可执行。</p></div>
+        <div class="note"><div class="no">04</div><p>「只要清单不要代码」——测试必须自己做。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>PROMPT · 提示词</span><span>15 / 21</span></div>
+  <div class="sheet-no">NO.15 / 21</div>
+</section>
+
+<!-- 16 验收标准先行 + 边界六连 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">M5 · 验收标准先行</div>
+    <h2 class="reveal d2">跑通一次，不叫测过</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="card reveal d2" style="height:100%">
+      <div class="tape"></div>
+      <table class="rt compact">
+        <tr><th>序号</th><th>边界情形</th><th>操作</th><th>预期</th></tr>
+        <tr><td class="code">1</td><td>现金恰等于地价</td><td>cash 改成价格</td><td>可购买，购后为 0，不出局</td></tr>
+        <tr><td class="code">2</td><td>监狱蹲满强制缴费</td><td>inJail 改 1 再赌失败</td><td>下回合强制缴费，无钱则清算</td></tr>
+        <tr><td class="code">3</td><td>罚款卡打进负数</td><td>cash 改 200 抽 −500</td><td>清算接管，卖地或出局</td></tr>
+        <tr><td class="code">4</td><td>移动卡跨起点</td><td>摆 38 号抽「前进 3 格」</td><td>逐格、领薪、终点结算</td></tr>
+        <tr><td class="code">5</td><td>出局玩家轮转</td><td>制造一名破产者</td><td>回合跳过，游戏不卡</td></tr>
+        <tr><td class="code">6</td><td>3 星地一脚</td><td>现金 2000 踩 3 星贵地</td><td>转账、可能清算，链路完整</td></tr>
+      </table>
+      <div class="strip" style="margin-top:14px"><b>三条验收标准：</b>连续 3 局无卡死 · 边界六连全过 · 至少一条真实缺陷留痕。零缺陷多半是没测到。</div>
+    </div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>16 / 21</span></div>
+  <div class="sheet-no">NO.16 / 21</div>
+</section>
+
+<!-- 17 缺陷记录四步 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">BUG · 缺陷记录四步</div>
+    <h2 class="reveal d2">发现缺陷不许瞒，走完四步最值钱</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="bflow reveal d2">
+      <div class="bstep"><div class="lab">STEP 1</div><div class="txt">复现：把「怎么触发这个 bug」写成可复述的步骤。</div></div>
+      <div class="bdown">↓ 例：破产玩家的地被买走后，又轮到出狱面板</div>
+      <div class="bstep"><div class="lab">STEP 2</div><div class="txt">预期：按规则，本该发生什么。</div></div>
+      <div class="bstep hot"><div class="lab">STEP 3</div><div class="txt">实际：现在实际发生了什么。</div></div>
+      <div class="bstep yes"><div class="lab">STEP 4</div><div class="txt">修复：改了什么，改完六连重跑验证。</div></div>
+    </div>
+    <div class="strip reveal d5" style="position:absolute;left:0;right:0;bottom:0"><b>根因范例：</b>回合开始只查了 inJail，没查出局标记——「<b>出局优先于一切状态</b>」，这句值一星。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>17 / 21</span></div>
+  <div class="sheet-no">NO.17 / 21</div>
+</section>
+
+<!-- 18 封板路演 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">SHOWCASE · MVP 答辩</div>
+    <h2 class="reveal d2">三分钟，用证据证明它合格</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card redtop reveal d2"><div class="label">第 1 / 2 / 3 分钟</div><h3>这样讲一条链</h3><p><b>第 1 分钟：</b>完整演示「踩入狱角—蹲牢—出狱—抽卡—罚款—清算」一条链。</p><p><b>第 2 分钟：</b>报自测报告：3 局结果 + 边界六连 + 一条缺陷修复。</p><p><b>第 3 分钟：</b>讲四节课里印象最深的一次翻车与根因。</p></div>
+      <div class="card bluetop reveal d3"><div class="label">同伴互评</div><h3>一个亮点 + 一个建议</h3><p>亮点例：缺陷记录写得像真工程师——复现、预期、实际、修复。</p><p>建议例：出狱面板能显示蹲了几天就更好了。</p><p>台下记录：两位展示者分别用什么「证据」证明 MVP 合格？</p></div>
+    </div>
+    <div class="strip reveal d4"><b>从第 6 课的色块荒地，到今天验收通过的完整 MVP —— 四节课，一座里程碑。</b></div>
+  </div>
+  <div class="foot"><span>CONTEMPLATE · 反思</span><span>18 / 21</span></div>
+  <div class="sheet-no">NO.18 / 21</div>
+</section>
+
+<!-- 19 翻车诊所 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">DEBUG · 六个常见翻车</div>
+    <h2 class="reveal d2">先说症状，再找根因</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g3" style="grid-template-rows:1fr 1fr">
+      <div class="card flat redtop reveal d2"><h3>双数出狱又被抓</h3><p>出狱出口没清零 inJail，每条出狱路都要清。</p></div>
+      <div class="card flat redtop reveal d2"><h3>狱中回合卡住</h3><p>先看日志分「轮空 / 卡死」，卡死查面板是否漏弹。</p></div>
+      <div class="card flat redtop reveal d3"><h3>传送入狱也领薪</h3><p>传送被当成了移动，钉死「传送不结算」。</p></div>
+      <div class="card flat redtop reveal d3"><h3>「前进 3 格」不逐格</h3><p>move 直接改了坐标，改回复用移动函数。</p></div>
+      <div class="card flat redtop reveal d4"><h3>罚款负数没清算</h3><p>清算钩子没挂在卡效果出口，补挂。</p></div>
+      <div class="card flat redtop reveal d4"><h3>破产玩家还弹面板</h3><p>回合开始先判出局标记，出局优先于 inJail。</p></div>
+    </div>
+    <div class="strip reveal d5" style="margin-top:18px"><b>还有一条：</b>自加的卡抽不到 → 检查是否真的进了 cards 数组，打印 cards.length 验证。</div>
+  </div>
+  <div class="foot"><span>DEBUG · 复盘</span><span>19 / 21</span></div>
+  <div class="sheet-no">NO.19 / 21</div>
+</section>
+
+<!-- 20 指挥官法则 + 封板口令 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">COMMANDER'S RULES · 指挥官法则</div>
+    <h2 class="reveal d2">三条法则，加一个封板口令</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card redtop reveal d2">
+        <div class="rule"><div class="rn">01</div><p>监狱是暂停不是死亡：inJail 标记 + 轮空日志，状态机永远在流转。</p></div>
+        <div class="rule"><div class="rn">02</div><p>卡是数据加分支：三个字段一张卡，move 类必须复用移动函数。</p></div>
+        <div class="rule"><div class="rn">03</div><p>验收标准先行：3 局无卡死、边界六连、缺陷留痕，跑通一次不叫测过。</p></div>
+        <span class="chip">★ MVP 玩法 · 第一站达标</span>
+        <span class="chip blue">NEXT: 联机对战</span>
+      </div>
+      <div class="card goldtop reveal d3">
+        <div class="seal lg" style="margin:0 auto 18px;display:flex"><span class="s-mid">封板</span><span class="s-sub">MVP 收官</span></div>
+        <h3 style="text-align:center">全班起立，跟我念</h3>
+        <p style="text-align:center;font-size:26px;color:var(--ink);font-weight:700">「色块起步，数据说话，<br>验收封板，下一站见。」</p>
+      </div>
+    </div>
+    <div class="strip reveal d4"><b>为什么传送不领薪？</b>→ 传送不是移动，保安带的路不算散步。</div>
+  </div>
+  <div class="foot"><span>CONTEMPLATE · 反思</span><span>20 / 21</span></div>
+  <div class="sheet-no">NO.20 / 21</div>
+</section>
+
+<!-- 21 5分钟挑战 + 下一站 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">CHALLENGE · 本周挑战</div>
+    <h2 class="reveal d2">最便宜、最狠的一测</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="challenge reveal d2"><div class="tape"></div><h3>5 分钟挑战 · 无说明用户测试</h3><p>把 MVP 打开交给家人，不给任何口头说明，不站旁边指点。</p><p>只记录一个事实：<b>他第一次卡住或疑惑的地方</b>——哪个按钮？哪句提示？</p><p>全程无障碍？记下他最先点错的那个按钮也算。</p></div>
+      <div class="card bluetop reveal d3"><div class="label">NEXT · 下一站</div><h3>联机对战</h3><p>让两台电脑玩同一局：你的掷骰，同桌的屏幕同步跳。</p><div class="big blue">2 台 · 1 局</div><p>带着「第一个卡住点」的记录，去下一站。</p></div>
+    </div>
+    <div class="strip reveal d4"><b>下节课分享：</b>选 2–3 位同学公布「第一个卡住点」。下一站开工前，先修最贵的那个困惑。</div>
+  </div>
+  <div class="foot"><span>AIAGENT-05 · NEXT: 联机对战</span><span>21 / 21</span></div>
+  <div class="sheet-no">NO.21 / 21</div>
+</section>
+
+</div>
+</div>
+
+<nav class="nav" aria-label="slide navigation">
+  <button id="prevBtn" type="button">← 上一页</button>
+  <span class="counter" id="counter">1 / 21</span>
+  <button id="nextBtn" type="button">下一页 →</button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  /* === FIXED-STAGE SCALING === */
+  var deck = document.getElementById('deckStage');
+  function fit() {
+    var factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var x = (window.innerWidth - 1920 * factor) / 2;
+    var y = (window.innerHeight - 1080 * factor) / 2;
+    deck.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + factor + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* === SLIDE PRESENTATION CONTROLLER === */
+  class SlidePresentation {
+    constructor(root, nav) {
+      this.slides = Array.from(root.querySelectorAll('.slide'));
+      this.current = 0;
+      this.counter = document.getElementById('counter');
+      this.prevBtn = document.getElementById('prevBtn');
+      this.nextBtn = document.getElementById('nextBtn');
+      this.total = this.slides.length;
+      this.attachEvents();
+      this.show(0);
+    }
+
+    attachEvents() {
+      document.addEventListener('keydown', (e) => {
+        if (document.body.classList.contains('editing') && e.target.isContentEditable) return;
+        if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); this.go(1); }
+        if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); this.go(-1); }
+        if (e.key === 'Home') { e.preventDefault(); this.show(0); }
+        if (e.key === 'End') { e.preventDefault(); this.show(this.total - 1); }
+        if (e.key.toLowerCase() === 'e') InlineEditor.toggle();
+      });
+
+      this.prevBtn.addEventListener('click', () => this.go(-1));
+      this.nextBtn.addEventListener('click', () => this.go(1));
+
+      let wheelLock = false;
+      window.addEventListener('wheel', (e) => {
+        if (wheelLock || Math.abs(e.deltaY) < 18) return;
+        wheelLock = true;
+        this.go(e.deltaY > 0 ? 1 : -1);
+        setTimeout(() => { wheelLock = false; }, 700);
+      }, { passive: true });
+
+      let touchStartX = null, touchStartY = null;
+      window.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+      window.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) this.go(dx < 0 ? 1 : -1);
+        touchStartX = null; touchStartY = null;
+      }, { passive: true });
+    }
+
+    show(index) {
+      this.current = Math.max(0, Math.min(this.total - 1, index));
+      this.slides.forEach((el, i) => {
+        el.classList.toggle('active', i === this.current);
+        el.classList.toggle('visible', i === this.current);
+      });
+      this.counter.textContent = (this.current + 1) + ' / ' + this.total;
+      this.prevBtn.disabled = this.current === 0;
+      this.nextBtn.disabled = this.current === this.total - 1;
+
+      // Re-trigger reveal animations on each visit.
+      this.slides[this.current].querySelectorAll('.reveal').forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }
+
+    go(step) { this.show(this.current + step); }
+  }
+
+  /* === INLINE TEXT EDITOR === */
+  const InlineEditor = {
+    storageKey: '{{SECRET_1t8kq7z3}}',
+    enabled: false,
+    init() {
+      document.querySelectorAll('.slide').forEach((slide, si) => {
+        slide.querySelectorAll('h2,h3,h4,p,.kicker,.sub,.label,.chip,.note p,.brow,.board-top span,.board-end small,.board-end .done,.money-note,.rule p,.challenge h3,.challenge p,.tl h4,.tl p,.card .big,.formula .f,.formula .cap,.strip,.bstep .txt,.cover-title,.cover-sub,.t1,.t2,.seal .s-mid,.seal .s-sub').forEach((el, ei) => {
+          el.setAttribute('data-edit-id', si + '-' + ei);
+          el.setAttribute('contenteditable', 'false');
+          el.setAttribute('spellcheck', 'false');
+        });
+      });
+      this.load();
+    },
+    toggle() {
+      this.enabled = !this.enabled;
+      document.body.classList.toggle('editing', this.enabled);
+      document.querySelectorAll('[data-edit-id]').forEach(el => {
+        el.setAttribute('contenteditable', this.enabled ? 'true' : 'false');
+      });
+      if (this.enabled) this.save();
+    },
+    save() {
+      const data = {};
+      document.querySelectorAll('[data-edit-id]').forEach(el => { data[el.dataset.editId] = el.innerHTML; });
+      try { localStorage.setItem(this.storageKey, JSON.stringify(data)); } catch (e) {}
+      const stamp = document.createElement('div');
+      stamp.textContent = '✓ 已保存（下载副本）';
+      stamp.style.cssText = 'position:fixed;right:18px;top:16px;z-index:99;background:#12987A;color:#fff;padding:10px 16px;border-radius:8px;font:600 14px sans-serif';
+      document.body.appendChild(stamp);
+      setTimeout(() => stamp.remove(), 1600);
+      const payload = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([payload], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'AIAGENT05-15-监狱与最简事件卡-课件.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    },
+    load() {
+      let data;
+      try { data = JSON.parse(localStorage.getItem(this.storageKey) || 'null'); } catch (e) { return; }
+      if (!data) return;
+      document.querySelectorAll('[data-edit-id]').forEach(el => {
+        if (data[el.dataset.editId] !== undefined) el.innerHTML = data[el.dataset.editId];
+      });
+    }
+  };
+
+  InlineEditor.init();
+  new SlidePresentation(deck, document.querySelector('.nav'));
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); InlineEditor.save(); }
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (InlineEditor.enabled) { e.preventDefault(); e.returnValue = ''; }
+  });
+})();
+</script>
+</body>
+</html>

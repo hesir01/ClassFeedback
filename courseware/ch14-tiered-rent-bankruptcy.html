@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIAGENT 05-14 · 阶梯租金与破产清算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&family=JetBrains+Mono:wght@500;700;800&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (完整复制自 viewport-base.css)
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas; JS sets translate(...) scale(...) */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg { max-width: 100%; max-height: 100%; }
+
+/* 6. Presentation chrome outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* === THEME CHROME (outside stage) === */
+*,*::before,*::after{box-sizing:border-box}
+body{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.slide{transition:opacity .45s ease,visibility 0s linear .45s;color:var(--ink)}
+.slide.active,.slide.visible{transition:opacity .45s ease,visibility 0s}
+.nav{position:fixed;z-index:50;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.nav button{font:700 18px 'Noto Sans SC',sans-serif;color:#202634;background:rgba(255,255,255,.94);border:2px solid rgba(32,38,52,.55);border-radius:999px;padding:10px 22px;cursor:pointer;box-shadow:4px 4px 0 rgba(32,38,52,.12);transition:transform .15s,box-shadow .15s,background .15s}
+.nav button:hover{transform:translate(-1px,-2px);box-shadow:6px 6px 0 rgba(227,73,51,.25);background:#fff}
+.nav button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.nav .counter{font-size:18px;color:#202634;min-width:94px;text-align:center;font-weight:700}
+body.editing .slide.active [contenteditable="true"]:hover{outline:2px dashed #e34933;outline-offset:4px;cursor:text}
+.edit-hint{position:fixed;z-index:80;top:14px;left:14px;background:rgba(32,38,52,.88);color:#fff;border-radius:8px;padding:9px 14px;font-size:13px;letter-spacing:.3px;opacity:0;pointer-events:none;transition:opacity .25s}
+body.editing .edit-hint{opacity:1;pointer-events:auto}
+@media (max-width:640px){.nav{bottom:14px;gap:10px}.nav button{font-size:15px;padding:8px 14px}.nav .counter{font-size:15px;min-width:74px}}
+
+/* === THEME: MATCH DAY / VICTORY LEDGER === */
+:root{
+  --paper:#FFF6E9;
+  --paper2:#FFEBD8;
+  --ink:#202634;
+  --ink2:#5D6472;
+  --red:#E34933;
+  --red-dark:#B53220;
+  --gold:#F5B83D;
+  --green:#12987A;
+  --blue:#2F6FB0;
+  --line:#E3D4C2;
+  --card:#FFFFFF;
+}
+.slide{
+  background:
+    radial-gradient(circle at 84% 12%,rgba(245,184,61,.24),transparent 30%),
+    radial-gradient(circle at 4% 92%,rgba(227,73,51,.10),transparent 28%),
+    repeating-linear-gradient(45deg,transparent 0 24px,rgba(32,38,52,.022) 24px 25px),
+    var(--paper);
+}
+.slide::before{
+  content:'';position:absolute;width:620px;height:620px;right:-150px;top:-160px;
+  background-image:radial-gradient(rgba(32,38,52,.10) 1.6px,transparent 1.7px);
+  background-size:17px 17px;opacity:.7;pointer-events:none;
+}
+.slide::after{
+  content:'';position:absolute;left:-70px;bottom:-70px;width:260px;height:260px;
+  border:34px solid rgba(227,73,51,.07);transform:rotate(24deg);border-radius:30px;pointer-events:none;
+}
+.slide-inner{position:absolute;inset:26px;border:1px dashed rgba(32,38,52,.18);border-radius:26px;pointer-events:none}
+
+/* header */
+.hd{position:absolute;left:80px;top:54px;right:80px;z-index:3}
+.kicker{display:inline-block;font:700 19px 'JetBrains Mono',monospace;letter-spacing:1px;color:var(--red);background:#FFE1D7;border:1px solid #F3BAA9;border-radius:999px;padding:8px 16px}
+.hd h2{margin-top:18px;font:900 66px/1.18 'Noto Serif SC',serif;letter-spacing:-1px;color:var(--ink)}
+.underline{width:112px;height:8px;background:var(--red);border-radius:4px;margin-top:18px;position:relative}
+.underline::after{content:'★';position:absolute;right:-34px;top:-16px;color:var(--gold);font:400 34px 'ZCOOL QingKe HuangYou',sans-serif}
+.sub{margin-top:14px;font:500 23px 'Noto Sans SC',sans-serif;color:var(--ink2)}
+.sheet-no{position:absolute;right:80px;top:54px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 20px;font:700 17px 'JetBrains Mono',monospace;color:var(--ink2);box-shadow:3px 3px 0 rgba(32,38,52,.08)}
+.body{position:absolute;left:80px;right:80px;top:266px;bottom:225px;z-index:2}
+.foot{position:absolute;left:80px;right:80px;bottom:34px;display:flex;justify-content:space-between;font:600 14px 'JetBrains Mono',monospace;letter-spacing:.6px;color:#9B8D7E;z-index:3}
+
+/* cards */
+.grid{display:grid;gap:24px;height:100%}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{position:relative;background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 rgba(32,38,52,.10);padding:28px 30px;overflow:hidden}
+.card.redtop{border-top:9px solid var(--red)}
+.card.greentop{border-top:9px solid var(--green)}
+.card.bluetop{border-top:9px solid var(--blue)}
+.card.goldtop{border-top:9px solid var(--gold)}
+.card.flat{box-shadow:none}
+.card .label{font:700 16px 'JetBrains Mono',monospace;letter-spacing:1px;color:var(--red);margin-bottom:12px}
+.card h3{font:900 33px/1.3 'Noto Serif SC',serif;color:var(--ink);margin-bottom:12px}
+.card p{font:400 21px/1.62 'Noto Sans SC',sans-serif;color:var(--ink2)}
+.card p+p{margin-top:10px}
+.card .big{font:800 58px/1 'JetBrains Mono',monospace;color:var(--ink);margin:8px 0 12px}
+.card .big.red{color:var(--red)}
+.card .big.green{color:var(--green)}
+.card .big.gold{color:var(--gold);text-shadow:0 2px 0 rgba(32,38,52,.18)}
+.card .num{font:800 20px 'JetBrains Mono',monospace;color:var(--red)}
+.tape{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);width:112px;height:28px;background:var(--gold);opacity:.92;border-radius:2px;box-shadow:0 2px 0 rgba(32,38,52,.12)}
+.chip{display:inline-block;margin:6px 8px 0 0;padding:7px 15px;border-radius:999px;background:#FFE9E1;color:var(--red-dark);font:700 18px 'Noto Sans SC',sans-serif;border:1px solid #F2C6B9}
+.chip.green{background:#E4F5EF;color:var(--green);border-color:#BCE7D9}
+.chip.blue{background:#E7F0FA;color:var(--blue);border-color:#C3D9EF}
+.chip.gold{background:#FFF2D4;color:#9A6A00;border-color:#F1D692}
+.strip{margin-top:22px;background:#fff;border:2px solid var(--ink);border-left:9px solid var(--red);border-radius:14px;padding:18px 26px;font:500 21px/1.5 'Noto Sans SC',sans-serif;color:var(--ink)}
+.strip.green{border-left-color:var(--green)}
+.strip.gold{border-left-color:var(--gold)}
+.strip b{color:var(--ink);font-weight:900}
+
+/* cover */
+.cover-title{font:900 92px/1.15 'Noto Serif SC',serif;color:var(--ink);margin-top:26px;letter-spacing:-2px}
+.cover-title .hl{color:var(--red)}
+.cover-sub{font:500 28px 'Noto Sans SC',sans-serif;color:var(--ink2);margin-top:20px}
+.cover-tags{margin-top:26px}
+.cover-art{position:absolute;right:88px;top:196px;width:760px;height:660px}
+.board{position:relative;width:100%;height:100%;background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:14px 14px 0 rgba(227,73,51,.18);overflow:hidden}
+.board-top{height:84px;background:var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 34px;color:#fff;font:700 22px 'JetBrains Mono',monospace;letter-spacing:1px}
+.board-top .dot{display:flex;gap:9px;align-items:center}
+.board-top .dot i{display:block;width:14px;height:14px;border-radius:50%;background:#fff;opacity:.85}
+.board-mid{padding:34px 40px;display:flex;align-items:center;gap:32px}
+.coin{flex:0 0 auto;width:150px;height:150px;border-radius:50%;background:var(--gold);border:5px solid var(--ink);display:flex;align-items:center;justify-content:center;font:800 74px 'ZCOOL QingKe HuangYou',sans-serif;color:#fff;text-shadow:0 3px 0 rgba(32,38,52,.3);box-shadow:0 10px 0 rgba(32,38,52,.12);animation:coinSpin 9s ease-in-out infinite}
+@keyframes coinSpin{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.board-mid .t1{font:700 20px 'JetBrains Mono',monospace;letter-spacing:2px;color:var(--red)}
+.board-mid .t2{font:900 52px/1.15 'Noto Serif SC',serif;color:var(--ink);margin-top:8px}
+.board-rows{padding:0 40px;display:flex;flex-direction:column;gap:14px}
+.brow{display:flex;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:14px 20px;font:700 22px 'Noto Sans SC',sans-serif;color:var(--ink)}
+.brow .tag{font:700 17px 'JetBrains Mono',monospace;color:var(--ink2)}
+.brow .val{font:800 25px 'JetBrains Mono',monospace}
+.brow .val.green{color:var(--green)}
+.brow .val.gold{color:#C88A00}
+.brow .val.red{color:var(--red)}
+.board-end{position:absolute;left:40px;right:40px;bottom:28px;border-top:2px dashed var(--line);padding-top:20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.board-end .done{font:900 33px 'ZCOOL QingKe HuangYou',sans-serif;color:var(--red);white-space:nowrap}
+.board-end small{font:600 16px 'JetBrains Mono',monospace;color:var(--ink2)}
+
+/* timeline */
+.timeline{display:flex;align-items:flex-start;position:relative;padding-top:54px}
+.timeline::before{content:'';position:absolute;left:60px;right:60px;top:74px;height:4px;background:var(--line)}
+.tl{flex:1;text-align:center;position:relative;z-index:1}
+.tl .dot{width:44px;height:44px;border-radius:50%;margin:0 auto;background:#fff;border:4px solid var(--line);display:flex;align-items:center;justify-content:center;font:800 16px 'JetBrains Mono',monospace;color:var(--ink2)}
+.tl.on .dot{background:var(--red);border-color:var(--ink);color:#fff;box-shadow:0 0 0 10px rgba(227,73,51,.14);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(227,73,51,.06)}}
+.tl h4{margin-top:22px;font:900 27px 'Noto Serif SC',serif;color:var(--ink)}
+.tl p{margin-top:8px;font:400 19px 'Noto Sans SC',sans-serif;color:var(--ink2)}
+.tl.on h4{color:var(--red)}
+
+/* number flow */
+.flow{display:flex;align-items:center;justify-content:center;gap:22px;height:100%}
+.fbox{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:26px 32px;text-align:center;box-shadow:7px 7px 0 rgba(32,38,52,.10);min-width:330px}
+.fbox .who{font:700 22px 'Noto Sans SC',sans-serif;color:var(--ink2)}
+.fbox .amt{font:800 46px 'JetBrains Mono',monospace;margin-top:10px}
+.fbox .amt.minus{color:var(--red)}
+.fbox .amt.plus{color:var(--green)}
+.farr{font:900 52px 'ZCOOL QingKe HuangYou',sans-serif;color:var(--gold);text-shadow:0 3px 0 rgba(32,38,52,.15)}
+.money-note{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font:700 20px 'Noto Sans SC',sans-serif;color:var(--ink2);white-space:nowrap}
+.stars{color:#E5A800;font:400 32px 'ZCOOL QingKe HuangYou',sans-serif;letter-spacing:5px}
+
+/* prompt bubble */
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:11px 11px 0 rgba(227,73,51,.16);padding:38px 40px 32px;height:100%}
+.bubble .flag{position:absolute;top:-22px;left:44px;background:var(--red);color:#fff;border-radius:10px;padding:9px 20px;font:700 18px 'Noto Sans SC',sans-serif;letter-spacing:1px;box-shadow:3px 3px 0 rgba(32,38,52,.14)}
+.bubble p{font:400 23px/1.72 'Noto Sans SC',sans-serif;color:var(--ink)}
+.bubble mark{background:#FFE49A;border-radius:5px;padding:2px 7px;color:var(--ink);font-weight:700}
+.bubble .quote{font:700 17px 'JetBrains Mono',monospace;color:var(--red);margin-bottom:12px}
+.right-notes{display:flex;flex-direction:column;justify-content:center;gap:18px;height:100%}
+.note{display:flex;gap:16px;align-items:flex-start;border-bottom:1px dashed var(--line);padding-bottom:14px}
+.note .no{font:800 22px 'JetBrains Mono',monospace;color:var(--red);flex:0 0 auto}
+.note p{font:500 20px/1.5 'Noto Sans SC',sans-serif;color:var(--ink2)}
+.note:last-child{border-bottom:0}
+
+/* formula & table */
+.formula{background:#fff;border:3px solid var(--ink);border-left:12px solid var(--gold);border-radius:18px;padding:30px 34px;box-shadow:8px 8px 0 rgba(32,38,52,.10)}
+.formula .f{font:800 46px/1.2 'JetBrains Mono',monospace;color:var(--ink)}
+.formula .f em{font-style:normal;color:var(--red)}
+.formula .cap{font:500 19px 'Noto Sans SC',sans-serif;color:var(--ink2);margin-top:10px}
+table.rt{width:100%;border-collapse:collapse;font:500 20px 'Noto Sans SC',sans-serif;color:var(--ink2)}
+table.rt th,table.rt td{border-bottom:2px solid var(--line);padding:16px 12px;text-align:left}
+table.rt th{font:700 17px 'JetBrains Mono',monospace;color:var(--red);letter-spacing:1px}
+table.rt td.money{font:800 22px 'JetBrains Mono',monospace;color:var(--ink)}
+table.rt tr:last-child td{border-bottom:0}
+.badge{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:5px 12px;font:700 16px 'JetBrains Mono',monospace;margin-left:8px}
+
+/* bankruptcy flow */
+.bflow{display:flex;flex-direction:column;gap:12px;height:100%;justify-content:center}
+.bstep{display:flex;align-items:center;gap:18px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px 22px;box-shadow:5px 5px 0 rgba(32,38,52,.08)}
+.bstep .lab{font:800 17px 'JetBrains Mono',monospace;color:var(--red);flex:0 0 46px}
+.bstep .txt{font:500 20px 'Noto Sans SC',sans-serif;color:var(--ink)}
+.bstep.hot{border-color:var(--red);border-left:9px solid var(--red)}
+.bstep.yes{border-left:9px solid var(--green)}
+.bstep.out{border-color:var(--ink);background:var(--ink)}
+.bstep.out .lab,.bstep.out .txt{color:#fff}
+.bdown{font:900 24px 'ZCOOL QingKe HuangYou',sans-serif;color:var(--gold);margin-left:62px;line-height:1}
+
+/* final rules */
+.rule{display:flex;gap:18px;align-items:flex-start;margin-bottom:20px}
+.rule .rn{font:800 34px 'JetBrains Mono',monospace;color:var(--red);line-height:1}
+.rule p{font:700 22px/1.55 'Noto Sans SC',sans-serif;color:var(--ink)}
+.challenge{background:#fff;border:3px dashed var(--red);border-radius:18px;padding:28px 30px;box-shadow:8px 8px 0 rgba(227,73,51,.12)}
+.challenge h3{font:900 30px 'Noto Serif SC',serif;color:var(--red);margin-bottom:14px}
+.challenge p{font:500 20px/1.6 'Noto Sans SC',sans-serif;color:var(--ink2)}
+
+/* reveal animation */
+.reveal{opacity:0;transform:translateY(26px);animation:rise .65s cubic-bezier(.2,.7,.2,1) forwards}
+.d1{animation-delay:.10s}.d2{animation-delay:.22s}.d3{animation-delay:.34s}.d4{animation-delay:.46s}.d5{animation-delay:.58s}.d6{animation-delay:.70s}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="edit-hint">编辑模式：点击文字直接改 · Ctrl+S 保存并下载</div>
+<div class="deck-viewport">
+<div class="deck-stage" id="deckStage">
+
+<!-- 01 封面 -->
+<section class="slide active visible">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">AIAGENT 05-14 · 第十四课</div>
+    <div class="cover-title reveal d2">阶梯租金与<span class="hl">破产清算</span></div>
+    <div class="cover-sub reveal d3">★ 首个可玩单机里程碑 · 从色块荒地到一局真正的大富翁</div>
+    <div class="cover-tags reveal d4">
+      <span class="chip">停留三分支</span><span class="chip green">转账守恒</span><span class="chip gold">阶梯租金</span><span class="chip blue">资不抵债</span>
+    </div>
+  </div>
+  <div class="cover-art reveal d4">
+    <div class="board">
+      <div class="board-top"><span>MATCH DAY · 路线图第一站</span><span class="dot"><i></i><i></i><i></i></span></div>
+      <div class="board-mid">
+        <div class="coin">¥</div>
+        <div><div class="t1">MILESTONE 01</div><div class="t2">完整可玩</div><div class="stars">★★★</div></div>
+      </div>
+      <div class="board-rows">
+        <div class="brow"><span>过路费 · 踩中他人地</span><span class="val green">¥ +600</span></div>
+        <div class="brow"><span>加盖升级 · 基础租金 × level</span><span class="val gold">× 3</span></div>
+        <div class="brow"><span>破产清算 · 五折变卖</span><span class="val red">出局</span></div>
+      </div>
+      <div class="board-end"><span class="done">能买 · 能收 · 能破 · 能分胜负 ✓</span><small>90 MIN · 2–4 PLAYERS</small></div>
+    </div>
+  </div>
+  <div class="foot"><span>AIAGENT-05 · 代码工坊</span><span>阳光不骗人 · 账本更不骗人</span></div>
+  <div class="sheet-no">NO.01 / 21</div>
+</section>
+
+<!-- 02 三件大事 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">TODAY · 今天通关三件事</div>
+    <h2 class="reveal d2">把三件事变成代码，游戏就活了</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g4">
+      <div class="card redtop reveal d2"><div class="tape"></div><div class="label">PART 01</div><h3>过路费自动到账</h3><p>踩到别人的地：我扣钱，地主加钱，两边一起动。</p><div class="big green">¥ ±</div><p>日志留痕，钱只是换了口袋。</p></div>
+      <div class="card goldtop reveal d3"><div class="tape"></div><div class="label">PART 02</div><h3>加盖升级</h3><p>停自己的地，花钱盖楼，星级越高租金越狠。</p><div class="big gold">★★★</div><p>基础租金 × level，最高 3 星。</p></div>
+      <div class="card bluetop reveal d4"><div class="tape"></div><div class="label">PART 03</div><h3>破产清算</h3><p>还不起钱就卖房，卖光还不够才出局。</p><div class="big">0 → −</div><p>现金为 0 只是穷，不是破产。</p></div>
+      <div class="card greentop reveal d5"><div class="tape"></div><div class="label">MILESTONE</div><h3>打完一整局</h3><p>2–4 人轮流掷骰，10 分钟分出胜负。</p><div class="big green">✓</div><p>路线图第一站，今天贴勾。</p></div>
+    </div>
+    <div class="strip reveal d6"><b>一句话：</b>上节课让棋盘“认主人”，今天让棋盘“会算账”。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>02 / 21</span></div>
+  <div class="sheet-no">NO.02 / 21</div>
+</section>
+
+<!-- 03 热身 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">WARM UP · 漏洞热修</div>
+    <h2 class="reveal d2">先堵住上节课的窟窿</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card redtop reveal d2"><div class="label">四步法则 · 不能忘</div><h3>校验 → 扣款 → 过户 → 放行</h3><p>动钱必先校验；按钮点一次就锁，不让连点扣两回钱。</p><p>弹窗开着去点掷骰？拦住。<b>pending</b> 是阻塞状态，一笔账没结清，下一笔不许开始。</p></div>
+      <div class="card bluetop reveal d3"><div class="label">家人乱点测试 · 战报</div><h3>“我爸连点两回，扣了两次钱”</h3><p>经典的重复触发。修法回到哪句法则？</p><p>—— <b>先校验，且点一次即锁</b>。今天收租、升级、清算，全部沿用这条。</p></div>
+    </div>
+    <div class="strip gold reveal d4"><b>诊断：</b>弹窗开着为什么必须拦掷骰？因为还有一笔账没结清。答不上来，先回看第 7 课。</div>
+  </div>
+  <div class="foot"><span>CONNECT · 联系</span><span>03 / 21</span></div>
+  <div class="sheet-no">NO.03 / 21</div>
+</section>
+
+<!-- 04 里程碑 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">ROADMAP · 路线图第一站</div>
+    <h2 class="reveal d2">三节课，走到“完整可玩”</h2>
+    <div class="underline reveal d3"></div>
+    <div class="sub reveal d4">今天下课铃响之前，每个人桌上要能打完一局大富翁。</div>
+  </div>
+  <div class="body">
+    <div class="timeline reveal d3">
+      <div class="tl"><div class="dot">5</div><h4>记录卡</h4><p>预言：见地就买的人先出局</p></div>
+      <div class="tl"><div class="dot">6</div><h4>色块棋盘</h4><p>40 格、掷骰、移动、领薪</p></div>
+      <div class="tl"><div class="dot">7</div><h4>买地染色</h4><p>字段、弹窗、owner 归属</p></div>
+      <div class="tl on"><div class="dot">14</div><h4>完整可玩 ★</h4><p>买地 · 收租 · 破产 · 胜负</p></div>
+      <div class="tl"><div class="dot">?</div><h4>MVP 封板</h4><p>特殊格 · 事件卡 · 自测</p></div>
+    </div>
+    <div class="strip reveal d5"><b>里程碑标准：</b>能买地、能收租、能破产、能分胜负。四样齐了，路线图第一站贴第一枚勾。</div>
+  </div>
+  <div class="foot"><span>CONNECT · 联系</span><span>04 / 21</span></div>
+  <div class="sheet-no">NO.04 / 21</div>
+</section>
+
+<!-- 05 三分支 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">BRANCH · 停留结算三分支</div>
+    <h2 class="reveal d2">看一眼 owner，决定走哪扇门</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bluetop reveal d2"><div class="tape"></div><div class="label">DOOR 01</div><h3>无主地</h3><div class="big blue">owner = 0</div><p>弹购买弹窗 —— 上节课已经做好了。</p></div>
+      <div class="card goldtop reveal d3"><div class="tape"></div><div class="label">DOOR 02</div><h3>自己的地</h3><div class="big gold">owner = me</div><p>弹升级面板 —— 今天第二件事。</p></div>
+      <div class="card redtop reveal d4"><div class="tape"></div><div class="label">DOOR 03</div><h3>他人的地</h3><div class="big red">owner ≠ 0, me</div><p>自动转账交过路费 —— 现在就做。</p></div>
+    </div>
+    <div class="strip reveal d5"><b>只认一个字段：owner。</b>三分支漏掉一种，就是一个漏洞。最容易翻车的是第二行：停自己家还扣钱。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>05 / 21</span></div>
+  <div class="sheet-no">NO.05 / 21</div>
+</section>
+
+<!-- 06 自家地免费 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">M1 · 误概念粉碎</div>
+    <h2 class="reveal d2">你给自己交房租吗？</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card greentop reveal d2"><div class="label">正确 · 回到自己家</div><h3>停自己的地，钱纹丝不动</h3><div class="big green">¥3000 → ¥3000</div><p>日志写一行“回到自己家”，不发生任何金额变化。</p></div>
+      <div class="card redtop reveal d3"><div class="label">翻车 · 误概念 M1</div><h3>停在自家地也扣钱</h3><div class="big red">¥3000 → ¥2400</div><p>根因：三分支只判了“有没有主”，没判“是不是自己”。</p></div>
+    </div>
+    <div class="strip reveal d4"><b>法则：</b>owner 的比较要写全三种情况 —— 无主 / 自己 / 他人。漏一种就出 bug。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>06 / 21</span></div>
+  <div class="sheet-no">NO.06 / 21</div>
+</section>
+
+<!-- 07 转账守恒 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">ATOMIC · 转账原子性</div>
+    <h2 class="reveal d2">钱不会消失，只是换了口袋</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="flow reveal d2">
+      <div class="fbox"><div class="who">付款人 · 我</div><div class="amt minus">cash −= rent</div><span class="chip">钱出去</span></div>
+      <div class="farr">→</div>
+      <div class="fbox"><div class="who">地主 · 对方</div><div class="amt plus">cash += rent</div><span class="chip green">钱到账</span></div>
+    </div>
+    <div class="strip green reveal d4"><b>两笔必须同时发生。</b>两边都读“该格当前 rent”，日志三要素：<b>付款人 / 收款人 / 金额</b>。例：小明 停在 奶茶街，支付 ¥600（★★）给 小红。</div>
+    <div class="money-note reveal d5">只写扣款那半句 → 钱凭空蒸发；只写加款那半句 → 钱凭空出现。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>07 / 21</span></div>
+  <div class="sheet-no">NO.07 / 21</div>
+</section>
+
+<!-- 08 收租 Prompt -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">PROMPT 01 · 收租（照着念就行）</div>
+    <h2 class="reveal d2">把要求说成大白话，AI 才不跑偏</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="bubble reveal d2">
+        <div class="flag">* 照着念就行</div>
+        <div class="quote">// 收租 · 不改其他功能</div>
+        <p>在现有停留结算上加过路费。棋子停在 property 格，<mark>owner 不是 0、也不是我自己</mark>时：我 <mark>cash −= 这格当前 rent</mark>，地主 <mark>cash += 同一个 rent</mark>，<mark>两笔一起改</mark>。日志写清谁付、谁收、多少。停自己的地只显示“回到自己家”，<mark>钱不动</mark>。付不起的情况先不管，交给后面的清算。</p>
+      </div>
+      <div class="right-notes reveal d3">
+        <div class="note"><div class="no">01</div><p>说“两笔一起改”，防 AI 只写扣款那半句。</p></div>
+        <div class="note"><div class="no">02</div><p>说“同一个 rent”，防扣 300 收 200 的错位。</p></div>
+        <div class="note"><div class="no">03</div><p>说“停自己家钱不动”，把 M1 误概念堵死。</p></div>
+        <div class="note"><div class="no">04</div><p>说“不改其他功能”，防 AI 抢跑去做清算。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>PROMPT · 提示词</span><span>08 / 21</span></div>
+  <div class="sheet-no">NO.08 / 21</div>
+</section>
+
+<!-- 09 收租验收 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">CHECK · 收租三验收</div>
+    <h2 class="reveal d2">跑完这三关，才算真到账</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card greentop reveal d2"><div class="label">TEST 01</div><h3>对称验收</h3><p>两名玩家互踩对方的地各两次，双方现金增减必须对称，误差为 0。</p><div class="big green">± 0</div></div>
+      <div class="card greentop reveal d3"><div class="label">TEST 02</div><h3>自家免费</h3><p>停自己的地，现金纹丝不动，日志写着“回到自己家”。</p><div class="big green">¥ 不变</div></div>
+      <div class="card greentop reveal d4"><div class="label">TEST 03</div><h3>日志三要素</h3><p>每一笔租金都有付款人、收款人、金额，翻给同桌能看懂。</p><div class="big green">3 / 3</div></div>
+    </div>
+    <div class="strip reveal d5"><b>典型翻车：</b>“我扣了 300，地主只多了 200” —— 踩的是 2 星地，扣款读基础租金、到账读当前租金。让 AI 统一两边都读<b>该格当前 rent</b>。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>09 / 21</span></div>
+  <div class="sheet-no">NO.09 / 21</div>
+</section>
+
+<!-- 10 阶梯租金 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">LEVEL · 阶梯租金</div>
+    <h2 class="reveal d2">星级是宾馆，租金随楼层涨</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="reveal d2">
+        <div class="formula"><div class="f">rent = <em>基础租金</em> × level</div><div class="cap">level = 1 / 2 / 3 星，封顶；基础租金 = 价格 × 0.3，四舍五入到整十（第 7 课公式）。</div></div>
+        <table class="rt" style="margin-top:20px">
+          <tr><th>一块 ¥3000 的地</th><th>升级投入</th><th>当前租金</th></tr>
+          <tr><td>1 星 <span class="stars">★</span></td><td>买来就有</td><td class="money">¥900</td></tr>
+          <tr><td>2 星 <span class="stars">★★</span></td><td>¥1500</td><td class="money">¥1800</td></tr>
+          <tr><td>3 星 <span class="stars">★★★</span></td><td>再 ¥1500</td><td class="money">¥2700</td></tr>
+        </table>
+      </div>
+      <div class="card redtop reveal d3"><div class="label">M3 · 升级不是免费装饰</div><h3>升级花真金白银</h3><p>费用 = 价格 × 0.5，取整百。投入越多，收益越高。</p><div class="big red">¥1500 / 级</div><p>为什么封顶 3 星？30 星租金三千倍，一脚直接把人打穿，游戏就没法玩了。<b>上限是平衡问题，不是拍脑袋。</b></p><p>“最贵一脚” ¥2700，就在 3 星富人区等着。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>10 / 21</span></div>
+  <div class="sheet-no">NO.10 / 21</div>
+</section>
+
+<!-- 11 升级面板 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">PANEL · 升级面板与校验</div>
+    <h2 class="reveal d2">停自己的地，弹一块小面板</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card goldtop reveal d2"><div class="tape"></div><div class="label">面板长什么样</div><h3>三行信息，看一眼就懂</h3><p>当前星级 <span class="stars">★★</span></p><p>升级费：<b>价格 × 0.5 取整百</b> = ¥1500</p><p>升级后租金：<b>基础 × level</b> = ¥2700</p><div class="chip gold">钱不够 → 按钮变灰</div></div>
+      <div class="grid g2 reveal d3" style="grid-template-rows:1fr 1fr;gap:24px">
+        <div class="card flat bluetop"><h3>3 星后不弹</h3><p>level 到 3 就不再打扰玩家，日志也不刷屏。</p></div>
+        <div class="card flat greentop"><h3>星级由数据算</h3><p>★ 的个数渲染层从 level 算出来，不写死在模板里。</p></div>
+        <div class="card flat redtop" style="grid-column:1 / -1"><h3>升级也要先校验</h3><p>和买地同一条法则：先看 cash 够不够，再扣钱、再改数据。别让升级把现金升成负数。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>11 / 21</span></div>
+  <div class="sheet-no">NO.11 / 21</div>
+</section>
+
+<!-- 12 升级 Prompt -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">PROMPT 02 · 升级（照着念就行）</div>
+    <h2 class="reveal d2">把星级、费用、租金一次说清</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="bubble reveal d2">
+        <div class="flag">* 照着念就行</div>
+        <div class="quote">// 升级 · 不改其他功能</div>
+        <p>停在自己的 property 格且 <mark>level &lt; 3</mark> 时弹升级面板：显示当前星级、升级费（<mark>价格 × 0.5 取整百</mark>）、升级后租金；<mark>钱不够按钮禁用</mark>。确认后 cash −= 升级费，level += 1，<mark>rent = 基础租金 × level</mark>，日志留痕；放弃就关面板。<mark>level 到 3 后不再弹</mark>。星级 ★ 个数由 level 计算，不写死。</p>
+      </div>
+      <div class="right-notes reveal d3">
+        <div class="note"><div class="no">01</div><p>“基础租金”来自第 7 课公式，别另起一套数。</p></div>
+        <div class="note"><div class="no">02</div><p>两头封 3：弹面板条件 + 写入上限，防 4 星。</p></div>
+        <div class="note"><div class="no">03</div><p>显示是影子，数据是本体 —— 上节课的规律再来一次。</p></div>
+        <div class="note"><div class="no">04</div><p>日志记每次升级和变化后的租金，方便复盘。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>PROMPT · 提示词</span><span>12 / 21</span></div>
+  <div class="sheet-no">NO.12 / 21</div>
+</section>
+
+<!-- 13 升级验收 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">CHECK · 升级三验收</div>
+    <h2 class="reveal d2">手算一遍，再让同桌出题</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card greentop reveal d2"><div class="label">验收三步</div><h3>看数字对不对</h3><p>① 升满 3 星，核对租金恰好是基础的 2 倍、3 倍。</p><p>② 钱不够时升级按钮是灰的，点了也没反应。</p><p>③ 3 星后再停这块地，面板不再弹。</p><p>完成的小组互相出一道手算题。</p></div>
+      <div class="card goldtop reveal d3"><div class="tape"></div><div class="label">同桌互测 · 参考答案</div><h3>一块 ¥1800 的地升满 3 星</h3><p>买地 ¥1800，升两级 ¥900 + ¥900，<b>总投入 ¥3600</b>。</p><p>基础租金 ¥540，<b>3 星 ¥1620</b>。</p><div class="big gold">540 × 3 = 1620</div></div>
+    </div>
+    <div class="strip reveal d4"><b>又踩老坑：</b>“租金改了，星级没变” → 显示读了旧字段。影子没跟上本体，去渲染层改数据源。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>13 / 21</span></div>
+  <div class="sheet-no">NO.13 / 21</div>
+</section>
+
+<!-- 14 破产判定 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">M4 · 资不抵债</div>
+    <h2 class="reveal d2">现金为 0 只是穷，不是破产</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card greentop reveal d2"><div class="label">情况 A · 继续玩</div><h3>现金刚好 ¥0</h3><div class="big green">cash = 0</div><p>不出局！下一圈路过起点领 ¥2000 就满血复活。</p><span class="chip green">判定写 &lt; 0，不是 &lt;= 0</span></div>
+      <div class="card redtop reveal d3"><div class="label">情况 B · 进清算</div><h3>现金变成负数</h3><div class="big red">cash &lt; 0</div><p>触发清算：先卖地还债，卖光所有地产后仍为负，才宣告破产出局。</p><span class="chip">先变卖 → 再判定</span></div>
+    </div>
+    <div class="strip gold reveal d4"><b>心智：</b>破产是机制的一部分，不是玩家的失败。第 5 课“见地就买”的预言，今天要被代码验证了。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>14 / 21</span></div>
+  <div class="sheet-no">NO.14 / 21</div>
+</section>
+
+<!-- 15 清算流程 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">FLOW · 清算顺序</div>
+    <h2 class="reveal d2">先变卖，再判定，顺序不能倒</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="bflow reveal d2">
+      <div class="bstep"><div class="lab">STEP 1</div><div class="txt">任何让现金变小的结算之后，检查：cash &lt; 0 吗？</div></div>
+      <div class="bdown">↓ 不小于 0 → 没事，继续玩</div>
+      <div class="bstep hot"><div class="lab">STEP 2</div><div class="txt">小于 0 → 自动卖一块地，回收 <b>价格 × 0.5</b>（五折），该格 owner 复位 0，日志留痕。</div></div>
+      <div class="bdown">↓ 还不够 → 再卖下一块</div>
+      <div class="bstep yes"><div class="lab">STEP 3</div><div class="txt">卖到 cash ≥ 0 → 救回来了，回合继续。</div></div>
+      <div class="bstep out"><div class="lab">STEP 4</div><div class="txt">卖光仍为负 → 宣告破产：棋子置灰、跳过回合、日志写“破产出局”。</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>15 / 21</span></div>
+  <div class="sheet-no">NO.15 / 21</div>
+</section>
+
+<!-- 16 清算 Prompt -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">PROMPT 03 · 清算（照着念就行）</div>
+    <h2 class="reveal d2">把“卖光仍欠才出局”说清楚</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="bubble reveal d2">
+        <div class="flag">* 照着念就行</div>
+        <div class="quote">// 清算 · 不改其他功能</div>
+        <p>在现有金额变动后加破产清算。<mark>任何让现金减少的结算后</mark>，若 cash &lt; 0：自动依次变卖名下的地，每块回收 <mark>价格 × 0.5</mark>，owner 复位 0，日志留痕，直到 cash ≥ 0 或没地可卖。<mark>卖光还负</mark>：标记出局、棋子置灰、跳过回合。只剩一个没破产的人就结束；<mark>打满 15 圈按净资产排名</mark>：现金 + 名下地产五折总值。</p>
+      </div>
+      <div class="right-notes reveal d3">
+        <div class="note"><div class="no">01</div><p>“任何让现金减少的结算后” —— 判定挂在所有出口上。</p></div>
+        <div class="note"><div class="no">02</div><p>五折回收，不按原价；开了三年的车卖不出原价。</p></div>
+        <div class="note"><div class="no">03</div><p>出局是“标记”不是“删除”，复盘和排名都要用。</p></div>
+        <div class="note"><div class="no">04</div><p>两条胜负路都写全，别让游戏结束不了。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>PROMPT · 提示词</span><span>16 / 21</span></div>
+  <div class="sheet-no">NO.16 / 21</div>
+</section>
+
+<!-- 17 破产三连 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">TEST · 破产三连测</div>
+    <h2 class="reveal d2">控制台精确制造，不靠碰运气</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card greentop reveal d2"><div class="label">TEST 01</div><h3>cash = 0</h3><div class="big green">继续玩 ✓</div><p>不许出局；下一圈领薪后满血。</p></div>
+      <div class="card goldtop reveal d3"><div class="label">TEST 02</div><h3>cash = −100，名下有地</h3><div class="big gold">卖地自救</div><p>自动卖地到转正，逐笔日志可查。</p></div>
+      <div class="card redtop reveal d4"><div class="label">TEST 03</div><h3>cash = −99999，无地</h3><div class="big red">出局 ✕</div><p>直接出局、棋子置灰、回合跳过。</p></div>
+    </div>
+    <div class="strip reveal d5"><b>走动观察：</b>卖地是否逐块留日志、owner 是否复位；出局玩家是否真的不再弹面板；每笔钱能不能在日志里回放。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 建构</span><span>17 / 21</span></div>
+  <div class="sheet-no">NO.17 / 21</div>
+</section>
+
+<!-- 18 胜负与对局 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">MATCH · 开局！</div>
+    <h2 class="reveal d2">胜负两条路，今天打一局真的</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card bluetop reveal d2"><div class="label">两条胜负路</div><h3>怎么算赢？</h3><p><b>路 A：</b>只剩一名未破产玩家 → 他赢。</p><p><b>路 B：</b>打满 15 圈 → 按净资产排名。</p><div class="big">净资产 = 现金 + 地产五折</div><p>对手现金多但全押在地里？留着现金，最后折现反超。</p></div>
+      <div class="card greentop reveal d3"><div class="tape"></div><div class="label">开赛规则</div><h3>同桌 2 人或前后桌 4 人</h3><p>10 分钟一局，15 圈上限，日志就是账本，每一笔钱可回放。</p><p>每组写一张便签贴到路线图第一站：<b>最终排名 + 最贵一脚金额</b>。</p><div class="chip green">完整可玩 · 第一站达标 ✓</div></div>
+    </div>
+    <div class="strip gold reveal d4"><b>教师口令：</b>全部通过三连测的小组举手，喊口令，全班同时开局。时间到没打完？一律按净资产排名。</div>
+  </div>
+  <div class="foot"><span>CONSTRUCT · 里程碑</span><span>18 / 21</span></div>
+  <div class="sheet-no">NO.18 / 21</div>
+</section>
+
+<!-- 19 翻车诊所 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">DEBUG · 六个常见翻车</div>
+    <h2 class="reveal d2">先说症状，再找根因</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g3" style="grid-template-rows:1fr 1fr">
+      <div class="card flat redtop reveal d2"><h3>只扣钱，地主没到账</h3><p>补 cash +=，两边同读当前 rent。</p></div>
+      <div class="card flat redtop reveal d2"><h3>自家地也被扣钱</h3><p>三分支漏判“是不是自己”，条件写全。</p></div>
+      <div class="card flat redtop reveal d3"><h3>升级后租金没变</h3><p>rent 没按基础 × level 更新，或显示读旧字段。</p></div>
+      <div class="card flat redtop reveal d3"><h3>升到 4 星了</h3><p>面板弹出条件与写入上限，两头都要封 3。</p></div>
+      <div class="card flat redtop reveal d4"><h3>现金 0 被判出局</h3><p>判定条件是 &lt; 0，不是 &lt;= 0。</p></div>
+      <div class="card flat redtop reveal d4"><h3>按原价卖地了</h3><p>改五折，顺手查 owner 有没有复位。</p></div>
+    </div>
+    <div class="strip reveal d5" style="margin-top:18px"><b>还有两个：</b>出局玩家还在轮转 → 轮转处跳过出局标记；15 圈到了不结束 → 圈数判定挂在过起点事件上。</div>
+  </div>
+  <div class="foot"><span>DEBUG · 复盘</span><span>19 / 21</span></div>
+  <div class="sheet-no">NO.19 / 21</div>
+</section>
+
+<!-- 20 路演 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">SHOWCASE · 里程碑路演</div>
+    <h2 class="reveal d2">三分钟，讲一局，拿证据说话</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card redtop reveal d2"><div class="label">第 1 / 2 / 3 分钟</div><h3>这样讲一局</h3><p><b>第 1 分钟：</b>报最终排名与净资产。</p><p><b>第 2 分钟：</b>讲“最贵一脚”——谁踩了什么地、付了多少、当时发生了什么。</p><p><b>第 3 分钟：</b>讲一个转折点：差点破产的救赎，或一次错误的疯狂买地。</p></div>
+      <div class="card bluetop reveal d3"><div class="label">同伴互评</div><h3>一个亮点 + 一个建议</h3><p>亮点例：清算日志完整，破产过程一笔笔可查。</p><p>建议例：出局玩家的棋子能移到场外就更好了 —— 记入点子银行。</p><p>台下判断：每位展示者的转折点，是数据原因还是骰运？</p></div>
+    </div>
+    <div class="strip reveal d4"><b>从第 6 课的色块荒地，到今天完整打完一局 —— 三节课，一个里程碑。</b></div>
+  </div>
+  <div class="foot"><span>CONTEMPLATE · 反思</span><span>20 / 21</span></div>
+  <div class="sheet-no">NO.20 / 21</div>
+</section>
+
+<!-- 21 法则 + 挑战 -->
+<section class="slide">
+  <div class="slide-inner"></div>
+  <div class="hd">
+    <div class="kicker reveal d1">COMMANDER'S RULES · 指挥官法则</div>
+    <h2 class="reveal d2">棋盘会算账了，下一站封板</h2>
+    <div class="underline reveal d3"></div>
+  </div>
+  <div class="body">
+    <div class="grid g2">
+      <div class="reveal d2">
+        <div class="rule"><div class="rn">01</div><p>停留三分支只认 owner：买地、盖楼、交租，一条不混。</p></div>
+        <div class="rule"><div class="rn">02</div><p>转账要守恒：两边同动、日志留痕、金额一致。</p></div>
+        <div class="rule"><div class="rn">03</div><p>破产看资不抵债：先变卖、再判定，现金 0 只是穷。</p></div>
+        <div class="chip">★ 完整可玩 · 第一站达标</div>
+        <div class="chip blue">NEXT: 监狱 · 机会命运卡 · 闭环自测</div>
+      </div>
+      <div class="challenge reveal d3"><div class="tape"></div><h3>本周 5 分钟挑战 · 家庭赛报</h3><p>请家人完整打一局，你只当裁判和记录员。</p><p>只记三行：<b>第一名是谁 / 第一个破产的因为什么 / 最贵一脚多少钱</b>。</p><p>破产原因要写成决策（如“现金只剩 200 还买贵地”），不写成运气。</p><p>三行字带回课堂 —— 下节课，我们据此决定 MVP 封板前最后修什么。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>AIAGENT-05 · NEXT: MVP 封板</span><span>21 / 21</span></div>
+  <div class="sheet-no">NO.21 / 21</div>
+</section>
+
+</div>
+</div>
+
+<nav class="nav" aria-label="slide navigation">
+  <button id="prevBtn" type="button">← 上一页</button>
+  <span class="counter" id="counter">1 / 21</span>
+  <button id="nextBtn" type="button">下一页 →</button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  /* === FIXED-STAGE SCALING === */
+  var deck = document.getElementById('deckStage');
+  function fit() {
+    var factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var x = (window.innerWidth - 1920 * factor) / 2;
+    var y = (window.innerHeight - 1080 * factor) / 2;
+    deck.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + factor + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* === SLIDE PRESENTATION CONTROLLER === */
+  class SlidePresentation {
+    constructor(root, nav) {
+      this.slides = Array.from(root.querySelectorAll('.slide'));
+      this.current = 0;
+      this.counter = document.getElementById('counter');
+      this.prevBtn = document.getElementById('prevBtn');
+      this.nextBtn = document.getElementById('nextBtn');
+      this.total = this.slides.length;
+      this.attachEvents();
+      this.show(0);
+    }
+
+    attachEvents() {
+      document.addEventListener('keydown', (e) => {
+        if (document.body.classList.contains('editing') && e.target.isContentEditable) return;
+        if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); this.go(1); }
+        if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); this.go(-1); }
+        if (e.key === 'Home') { e.preventDefault(); this.show(0); }
+        if (e.key === 'End') { e.preventDefault(); this.show(this.total - 1); }
+        if (e.key.toLowerCase() === 'e') InlineEditor.toggle();
+      });
+
+      this.prevBtn.addEventListener('click', () => this.go(-1));
+      this.nextBtn.addEventListener('click', () => this.go(1));
+
+      let wheelLock = false;
+      window.addEventListener('wheel', (e) => {
+        if (wheelLock || Math.abs(e.deltaY) < 18) return;
+        wheelLock = true;
+        this.go(e.deltaY > 0 ? 1 : -1);
+        setTimeout(() => { wheelLock = false; }, 700);
+      }, { passive: true });
+
+      let touchStartX = null, touchStartY = null;
+      window.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+        touchStartY = e.changedTouches[0].clientY;
+      }, { passive: true });
+      window.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) this.go(dx < 0 ? 1 : -1);
+        touchStartX = null; touchStartY = null;
+      }, { passive: true });
+    }
+
+    show(index) {
+      this.current = Math.max(0, Math.min(this.total - 1, index));
+      this.slides.forEach((el, i) => {
+        el.classList.toggle('active', i === this.current);
+        el.classList.toggle('visible', i === this.current);
+      });
+      this.counter.textContent = (this.current + 1) + ' / ' + this.total;
+      this.prevBtn.disabled = this.current === 0;
+      this.nextBtn.disabled = this.current === this.total - 1;
+
+      // Re-trigger reveal animations on each visit.
+      this.slides[this.current].querySelectorAll('.reveal').forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    }
+
+    go(step) { this.show(this.current + step); }
+  }
+
+  /* === INLINE TEXT EDITOR === */
+  const InlineEditor = {
+    storageKey: 'aiagent14-milestone-deck-edits',
+    enabled: false,
+    init() {
+      document.querySelectorAll('.slide').forEach((slide, si) => {
+        slide.querySelectorAll('h2,h3,h4,p,.kicker,.sub,.label,.chip,.note p,.brow,.board-top span,.board-end small,.board-end .done,.fbox .who,.fbox .amt,.money-note,.rule p,.challenge h3,.challenge p,.tl h4,.tl p,.card .big,.formula .f,.formula .cap,.strip,.bstep .txt,.cover-title,.cover-sub,.t1,.t2').forEach((el, ei) => {
+          el.setAttribute('data-edit-id', si + '-' + ei);
+          el.setAttribute('contenteditable', 'false');
+          el.setAttribute('spellcheck', 'false');
+        });
+      });
+      this.load();
+    },
+    toggle() {
+      this.enabled = !this.enabled;
+      document.body.classList.toggle('editing', this.enabled);
+      document.querySelectorAll('[data-edit-id]').forEach(el => {
+        el.setAttribute('contenteditable', this.enabled ? 'true' : 'false');
+      });
+      if (this.enabled) this.save();
+    },
+    save() {
+      const data = {};
+      document.querySelectorAll('[data-edit-id]').forEach(el => { data[el.dataset.editId] = el.innerHTML; });
+      try { localStorage.setItem(this.storageKey, JSON.stringify(data)); } catch (e) {}
+      const stamp = document.createElement('div');
+      stamp.textContent = '✓ 已保存（下载副本）';
+      stamp.style.cssText = 'position:fixed;right:18px;top:16px;z-index:99;background:#12987A;color:#fff;padding:10px 16px;border-radius:8px;font:600 14px sans-serif';
+      document.body.appendChild(stamp);
+      setTimeout(() => stamp.remove(), 1600);
+      const payload = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([payload], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'AIAGENT05-14-阶梯租金与破产清算-课件.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    },
+    load() {
+      let data;
+      try { data = JSON.parse(localStorage.getItem(this.storageKey) || 'null'); } catch (e) { return; }
+      if (!data) return;
+      document.querySelectorAll('[data-edit-id]').forEach(el => {
+        if (data[el.dataset.editId] !== undefined) el.innerHTML = data[el.dataset.editId];
+      });
+    }
+  };
+
+  InlineEditor.init();
+  new SlidePresentation(deck, document.querySelector('.nav'));
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); InlineEditor.save(); }
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (InlineEditor.enabled) { e.preventDefault(); e.returnValue = ''; }
+  });
+})();
+</script>
+</body>
+</html>
