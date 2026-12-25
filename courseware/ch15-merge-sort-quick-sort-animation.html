@@ -207,10 +207,12 @@ function runQuickSort(a0) {
     m.s(`qsort(${l}, ${r})：pivot = a[${mid}] = ${pivot}`, `以 ${pivot} 为界：比它小的赶到左边，比它大的赶到右边，它自己也就到位了`, { line: 2, hl: [mid], pivot: mid, bands: [[l, r, 'b1']] });
     const bands = [[l, r, 'b1']], done = [[l, j, 'b2'], [j + 1, r, 'b4']];
     while (i < j) {
-      let c = 0; do { i++; c++; } while (a[i] < pivot); m.cnt.cmp += c; m.ptr.i = i;
-      m.s(`i 从左往右找不小于 ${pivot} 的数，停在 ${i}（a[i] = ${a[i]}）`, c > 1 ? `跳过了 ${c - 1} 个小于基准的数` : 'a[i] 本来就不小于基准', { line: 5, hl: [i], pivot: mid, bands });
-      c = 0; do { j--; c++; } while (a[j] > pivot); m.cnt.cmp += c; m.ptr.j = j;
-      m.s(`j 从右往左找不大于 ${pivot} 的数，停在 ${j}（a[j] = ${a[j]}）`, c > 1 ? `跳过了 ${c - 1} 个大于基准的数` : 'a[j] 本来就不大于基准', { line: 6, hl: [j], pivot: mid, bands });
+      while (true) { i++; m.cnt.cmp++; m.ptr.i = i;
+        if (a[i] < pivot) m.s(`i 看第 ${i} 个：a[${i}] = ${a[i]} < ${pivot}，不是要找的，i 继续右移`, '', { line: 5, hl: [i], pivot: mid, bands });
+        else { m.s(`i 从左往右找不小于 ${pivot} 的数，停在 ${i}（a[i] = ${a[i]}）`, `${a[i]} 不小于 ${pivot}，就是 i 要找的位置`, { line: 5, hl: [i], pivot: mid, bands }); break; } }
+      while (true) { j--; m.cnt.cmp++; m.ptr.j = j;
+        if (a[j] > pivot) m.s(`j 看第 ${j} 个：a[${j}] = ${a[j]} > ${pivot}，不是要找的，j 继续左移`, '', { line: 6, hl: [j], pivot: mid, bands });
+        else { m.s(`j 从右往左找不大于 ${pivot} 的数，停在 ${j}（a[j] = ${a[j]}）`, `${a[j]} 不大于 ${pivot}，就是 j 要找的位置`, { line: 6, hl: [j], pivot: mid, bands }); break; } }
       if (i < j) { [a[i], a[j]] = [a[j], a[i]]; m.cnt.mv++; m.s(`swap(a[${i}], a[${j}])：${a[j]} 去左边，${a[i]} 去右边`, '', { line: 7, hl: [i, j], pivot: mid, bands }); }
       else m.s(`i = ${i}，j = ${j}，两个指针交叉了，不用再交换，这一趟划分结束`, `[${l}, ${j}] 都不大于 ${pivot}，[${j + 1}, ${r}] 都不小于 ${pivot}`, { line: 7, hl: [i, j], pivot: mid, bands: done });
     }
