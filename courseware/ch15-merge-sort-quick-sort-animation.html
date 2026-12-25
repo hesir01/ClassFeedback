@@ -47,7 +47,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 20px 8px
 #code{margin:0;font:14px/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
 .cl{padding:0 10px;border-radius:6px;color:var(--t2)}.cl.cur{background:rgba(251,113,133,.18);color:#FECDD3;outline:1px solid rgba(251,113,133,.5)}
 footer{text-align:center;color:var(--t3);font-size:12px;padding:8px;border-top:1px solid var(--line)}
-@media (max-width:900px){.wrap{flex-direction:column}#side{width:100%;max-height:32vh;border-right:0;border-bottom:1px solid var(--line)}.panel{flex-direction:column;flex:none}.ctrl{width:100%;align-self:stretch}.codebox{max-height:40vh}}
+@media (max-width:900px){.top{flex-wrap:wrap;gap:8px;padding:10px 12px}.top h1{flex:1 1 100%;font-size:16px}.top button{padding:6px 10px;font-size:13px}.top small{flex:1 1 100%;order:3}.top .sp{display:none}.wrap{flex-direction:column}#side{width:100%;max-height:32vh;border-right:0;border-bottom:1px solid var(--line)}.panel{flex-direction:column;flex:none}.ctrl{width:100%;align-self:stretch}.codebox{max-height:40vh}}
 body[data-th=th-light]{--bg1:#FFFFFF;--bg2:#F1F5F9;--bg3:#E2E8F0;--t1:#0F172A;--t2:#334155;--t3:#64748B;--ac:#0891B2;--hi:#E11D48;--glass:rgba(15,23,42,.04);--line:rgba(15,23,42,.16);--c1:#0E7490;--c1g:#6366F1;--c2:#B45309;--c3:#15803D;--c5:#2563EB;--c6:#94A3B8;--c7:#CBD5E1;--c8:#E2E8F0;--c9:#0F172A;--c10:#F8FAFC;--c11:#F1F5F9;--top:rgba(255,255,255,.85);--box:#FFFFFF;--sent:#EEF2F7;--pf:rgba(8,145,178,.1);--cur:#9F1239}
 body[data-th=th-chalk]{--bg1:#16302B;--bg2:#1C3D34;--bg3:#22493E;--t1:#F5F5EC;--t2:#DDE5DB;--t3:#A9BDB0;--ac:#FDE68A;--hi:#FCA5A5;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.22);--c1:#FDE68A;--c1g:#FDE68A;--c2:#FFFFFF;--c3:#86EFAC;--c5:#93C5FD;--c6:#A9BDB0;--c7:#3D5F52;--c8:#2A4A3F;--c9:#FFFFFF;--c10:rgba(0,0,0,.28);--c11:#2A4A3F;--top:rgba(0,0,0,.22);--box:rgba(255,255,255,.06);--sent:rgba(255,255,255,.12);--pf:rgba(253,230,138,.15);--cur:#FECDD3}
 /* SVG */
@@ -148,7 +148,7 @@ function merge(m, a, tmp, l, mid, r, off) {
   const rest = (ptr, end, msg, line) => {
     while (m.ptr[ptr] !== null) {
       tmp[m.ptr.k] = a[m.ptr[ptr]]; m.cnt.mv++;
-      m.s(msg(a[m.ptr[ptr]]), '', { line: L(line), hl: [m.ptr[ptr], m.ptr.k] });
+      m.s(msg(a[m.ptr[ptr]]), '', { line: L(line), hl: [m.ptr[ptr], m.ptr.k], bands: B });
       m.ptr[ptr]++; m.ptr.k++; if (m.ptr[ptr] > end) m.ptr[ptr] = null;
     }
   };
@@ -180,7 +180,7 @@ function runMergeOnly(a0) {
   a.slice(0, mid).sort((x, y) => x - y).forEach((v, i) => a[i] = v); a.slice(mid).sort((x, y) => x - y).forEach((v, i) => a[mid + i] = v);
   const R = runner(a), { m, tmp } = R; a = R.a;
   m.s('初始状态（左右两半已各自有序）', '合并：两个指针 i、j 各指一段的开头，谁小就把谁放进 tmp，然后那个指针后移', { line: 6, bands: [[0, mid - 1, 'b1'], [mid, n - 1, 'b2']] });
-  merge(m, a, tmp, 0, mid - 1, n - 1, -6); m.s(`合并完成 ✅ 共比较 ${m.cnt.cmp} 次`, `结果：${a.join(' ')}`, { line: 5, hl: a.map((_, i) => i) }); return m;
+  merge(m, a, tmp, 0, mid - 1, n - 1, -4); m.s(`合并完成 ✅ 共比较 ${m.cnt.cmp} 次`, `结果：${a.join(' ')}`, { line: 6, hl: a.map((_, i) => i) }); return m;
 }
 const MERGE_CODE = MS_CODE.slice(5).map(l => l.replace(/^    /, ''));
 MERGE_CODE.unshift('void merge(int l, int mid, int r) {   // a[l..mid] 和 a[mid+1..r] 各自有序');
@@ -204,7 +204,7 @@ function runQuickSort(a0) {
   const go = (l, r) => {
     if (l >= r) { m.s(`qsort(${l}, ${r})：区间只有 ${r - l + 1} 个数，直接返回`, '递归出口', { line: 1, hl: r >= l ? [l] : [] }); m.done.add(key(l, r)); return; }
     m.enter(l, r); const k0 = key(l, r), mid = (l + r) >> 1, pivot = a[mid]; let i = l - 1, j = r + 1; m.vars.pivot = pivot; Object.assign(m.ptr, { i, j });
-    m.s(`qsort(${l}, ${r})：pivot = a[${mid}] = ${pivot}`, `以 ${pivot} 为界：比它小的赶到左边，比它大的赶到右边，它自己也就到位了`, { line: 2, hl: [mid], pivot: mid, bands: [[l, r, 'b1']] });
+    m.s(`qsort(${l}, ${r})：pivot = a[${mid}] = ${pivot}`, `以 ${pivot} 为界：比它小的赶到左边，比它大的赶到右边，它自己也就到位了。i 从 ${l - 1}、j 从 ${r + 1} 出发，下面的 do-while 先各走一步再比较`, { line: 2, hl: [mid], pivot: mid, bands: [[l, r, 'b1']] });
     const bands = [[l, r, 'b1']], done = [[l, j, 'b2'], [j + 1, r, 'b4']];
     while (i < j) {
       while (true) { i++; m.cnt.cmp++; m.ptr.i = i;
@@ -228,7 +228,7 @@ function runQuickSort(a0) {
   go(0, a.length - 1); m.s(`排序完成 ✅ 共比较 ${m.cnt.cmp} 次，交换 ${m.cnt.mv} 次`, `结果：${a.join(' ')}`, { line: 10, hl: a.map((_, i) => i) }); return m;
 }
 
-// ---------- 三路划分（课堂练习 S0517C1 / S0517C2 的写法） ----------
+// ---------- 三路划分（课堂练习 S0517C1 的写法） ----------
 const Q3_CODE = [
   'int pivot = a[(l + r) / 2];      // 取中间位置的值作基准',
   'int i = l, j = r, p = l;',
@@ -251,7 +251,7 @@ function runQuick3(a0) {
   while (m.ptr.i !== null && m.ptr.i <= m.ptr.j) {
     const { i, j, p } = m.ptr; m.cnt.cmp++;
     if (a[i] < pivot) { m.cnt.mv++; [a[i], a[p]] = [a[p], a[i]]; m.ptr.i++; m.ptr.p++; if (m.ptr.i > m.ptr.j) m.ptr.i = null; m.s(`a[${i}] = ${a[p]} < ${pivot}，swap(a[${i}], a[${p}])，i++，p++`, i === p ? 'i 和 p 在一起，这次交换等于没换' : `${a[i]} 本来就在"等于基准"那段里，被换到后面接着看`, { line: 4, hl: [i, p], bands: bands() }); }
-    else if (a[i] > pivot) { m.cnt.cmp++; m.cnt.mv++; [a[i], a[j]] = [a[j], a[i]]; m.ptr.j--; if (m.ptr.j < l) m.ptr.j = null; m.s(`a[${i}] = ${a[j]} > ${pivot}，swap(a[${i}], a[${j}]，j--`, `${a[j]} 被换到前面，下一步再检查它`, { line: 6, hl: [i, j], bands: bands() }); }
+    else if (a[i] > pivot) { m.cnt.cmp++; m.cnt.mv++; [a[i], a[j]] = [a[j], a[i]]; m.ptr.j--; if (m.ptr.j < l) m.ptr.j = null; m.s(`a[${i}] = ${a[j]} > ${pivot}，swap(a[${i}], a[${j}]，j--`, i === j ? 'i 和 j 正好相遇，这次交换等于没换' : `${a[i]} 被换到前面，下一步再检查它`, { line: 6, hl: [i, j], bands: bands() }); }
     else { m.cnt.cmp++; m.ptr.i++; if (m.ptr.i > m.ptr.j) m.ptr.i = null; m.s(`a[${i}] = ${pivot}，等于基准，留在中间，i++`, '', { line: 8, hl: [i], bands: bands() }); }
   }
   if (m.ptr.i > m.ptr.j) m.ptr.i = null;
@@ -283,7 +283,7 @@ const PCOL = { i: 'var(--ac)', j: 'var(--hi)', k: 'var(--c3)', p: 'var(--c2)' };
 const BCOL = { b1: '#60A5FA', b2: '#4ADE80', b3: '#FB7185', b4: '#FBBF24' };
 const LEG = { ms: [['b1', '左半'], ['b2', '右半']], merge: [['b1', '左半（有序）'], ['b2', '右半（有序）']], qs: [['b1', '还没划分'], ['b2', '≤ pivot'], ['b3', '已排好'], ['b4', '≥ pivot']], q3: [['b1', '< pivot'], ['b2', '= pivot'], ['b4', '还没看'], ['b3', '> pivot']] };
 const CX = { ms: '时间 O(n log n) · 空间 O(n)', merge: '时间 O(n + m) · 空间 O(n)', qs: '平均 O(n log n)，最坏 O(n²) · 空间 O(log n)', q3: '一趟划分 O(r − l + 1)' };
-const REF = { qs: '写法同教案《15 分治算法基础》',  q3: '写法同 <a href="课堂练习/S0517C1_划分大赛.cpp">课堂练习/S0517C1_划分大赛.cpp</a>', merge: '同 <a href="课堂练习/S0517C5_合并有序序列.cpp">课堂练习/S0517C5_合并有序序列.cpp</a>' };
+const REF = { qs: '写法同教案《15 分治算法基础》',  q3: '写法同课堂练习/S0517C1_划分大赛.cpp', merge: '同课堂练习/S0517C5_合并有序序列.cpp' };
 
 let cur = -1, m = null, step = 0, timer = null, arr = DEF.slice();
 
