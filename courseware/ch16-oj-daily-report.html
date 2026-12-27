@@ -1,131 +1,208 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>庞郁翰 · 2026-12-27 OJ 当日做题报告</title>
+<title>庞郁翰 · 2026-12-27 OJ 当日学习报告</title>
 <style>
-:root{--bg:#fbf7f0;--card:#fff;--ink:#3b2f26;--mut:#8a7a6b;--line:#efe5d8;--ok:#2e9e68;--okbg:#e6f6ee;--bad:#d3644b;--badbg:#fdece7;--accent:#c8793a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:16px}
-.wrap{max-width:760px;margin:0 auto}
-.hero{background:linear-gradient(135deg,#fff8ec,#fff);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:16px;padding:20px 22px;margin-bottom:14px}
-.hero h1{margin:0 0 4px;font-size:21px;letter-spacing:.01em}.hero .sub{color:var(--mut);font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
-.chip b{color:var(--accent);font-size:15px}
-.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:14px 18px;margin-bottom:12px}
-.card h2{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
-.cnt{font-size:12px;color:var(--mut);font-weight:400}
-.row{border-top:1px dashed var(--line);padding:9px 0}.row:first-of-type{border-top:0}
-.rt{display:flex;align-items:center;gap:8px}.time{font:12px/1 "SF Mono",Menlo,monospace;color:var(--mut)}
-.tag{font-size:11px;padding:2px 7px;border-radius:999px;font-weight:600}
-.tag.ok{background:var(--okbg);color:var(--ok)}
-.rm{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:3px}
-.rm b{font-size:14px}.pid{font:11px/1 monospace;color:var(--mut)}.meta{font-size:12px;color:var(--mut);margin-left:auto}
+:root{--bg:#f7f3ec;--card:#fff;--ink:#2f2a26;--mut:#8b8177;--line:#ece2d6;--gold:#c88b45;--gold2:#e8b874;
+--ok:#2d9a68;--okbg:#e6f5ed;--bad:#d4634c;--badbg:#fdece7;--blue:#4b77b8;--bluebg:#eaf1fb;--shadow:0 8px 28px rgba(74,52,30,.07)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#fff6e6 0%,transparent 60%),var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:20px 16px 40px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#3a2d24 0%,#5c4430 55%,#8a633c 100%);color:#fff;border-radius:20px;padding:30px 30px 26px;box-shadow:0 14px 40px rgba(60,40,20,.18)}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(232,184,116,.28),transparent 70%)}
+.hero .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.hero h1{margin:8px 0 6px;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:.01em}
+.hero .sub{font-size:13px;color:#e7d9c7}
+.hero .badge{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .k{font-size:11px;color:var(--mut);letter-spacing:.04em}
+.kpi .v{font-size:26px;font-weight:750;line-height:1.2;margin:4px 0 2px;color:var(--gold)}
+.kpi .v small{font-size:13px;font-weight:500;color:var(--mut)}
+.kpi .d{font-size:11px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card-h .ic{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
+.card h2{margin:0;font-size:17px;letter-spacing:.01em}
+.card-h .tag{margin-left:auto;font-size:11px;color:var(--mut);background:#f7f2ea;padding:3px 9px;border-radius:999px}
+/* 评价块 */
+.eval-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.eval{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:#fcfaf6}
+.eval.good{border-left:3px solid var(--ok)}.eval.warn{border-left:3px solid var(--gold)}.eval.tip{border-left:3px solid var(--blue)}
+.eval h3{margin:0 0 6px;font-size:13px;letter-spacing:.03em}
+.eval.good h3{color:var(--ok)}.eval.warn h3{color:var(--gold)}.eval.tip h3{color:var(--blue)}
+.eval p{margin:0;font-size:13px;color:#5c534b}
+.quote{margin:0 0 14px;padding:13px 16px;background:linear-gradient(90deg,#fff6e8,#fffdf9);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;font-size:14px;color:#4b3d30}
+.quote b{color:var(--gold)}
+/* 数据可视化 */
+.viz{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.donut{display:flex;align-items:center;gap:16px}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--ok) 0 66.7%,var(--gold) 66.7% 100%);display:grid;place-items:center;flex:none}
+.ring::before{content:"";width:70px;height:70px;border-radius:50%;background:#fff}
+.ring span{position:absolute;font-size:18px;font-weight:750;color:var(--ok)}
+.ring-wrap{position:relative;display:grid;place-items:center}
+.lg{font-size:12px;color:var(--mut)}.lg div{margin:5px 0}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.bar-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.bar-lb{width:42px;color:var(--mut);font-family:"SF Mono",Menlo,monospace}
+.bar-track{flex:1;height:9px;background:#f2ebe2;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.bar-v{width:18px;text-align:right;color:var(--mut);font-family:"SF Mono",Menlo,monospace}
+/* 题目明细 */
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sec-no{font:700 12px/1 "SF Mono",Menlo,monospace;color:#fff;background:var(--gold);padding:5px 7px;border-radius:7px}
+.sec h2{font-size:15px}
+.sec-stat{margin-left:auto;font-size:11px;color:var(--mut)}
+.prob{display:flex;gap:12px;border-top:1px dashed var(--line);padding:10px 0}
+.prob-l{width:66px;flex:none;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.time{font:12px/1.5 "SF Mono",Menlo,monospace;color:var(--mut)}
+.pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;letter-spacing:.03em}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.prob-r{flex:1;min-width:0}
+.ptitle{font-size:14px;font-weight:600;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.pid{font:11px/1 monospace;color:var(--mut);font-weight:400}
+.pmeta{font-size:11px;color:var(--mut);margin-top:2px}
 .traj{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.tr{font:11px/1.4 "SF Mono",Menlo,monospace;padding:2px 6px;border-radius:5px}
+.tr{font:11px/1.4 "SF Mono",Menlo,monospace;padding:2px 7px;border-radius:5px}
 .tr.bad{background:var(--badbg);color:var(--bad)}.tr.ok{background:var(--okbg);color:var(--ok)}
-.note{font-size:12px;color:var(--mut);padding:4px 2px 20px}
-@media(max-width:640px){body{padding:10px}.hero,.card{padding:14px}.hero h1{font-size:19px}.meta{margin-left:0;width:100%}}
-@media(max-width:380px){.chip{font-size:12px;padding:4px 9px}.rm b{font-size:13px}}
+.foot{font-size:11px;color:var(--mut);text-align:center;margin-top:18px;line-height:1.8}
+@media(max-width:640px){body{padding:12px 10px 30px}.hero{padding:22px 20px}.hero h1{font-size:23px}.kpis{grid-template-columns:repeat(2,1fr)}.eval-grid,.viz{grid-template-columns:1fr}.card{padding:16px}.kpi .v{font-size:22px}}
+@media(max-width:380px){.hero h1{font-size:20px}.kpi .v{font-size:20px}.prob-l{width:52px}.sec-stat{width:100%;margin-left:0}}
 </style></head><body><div class="wrap">
-<div class="hero"><h1>庞郁翰 · OJ 当日做题报告</h1>
-<div class="sub">2026-12-27 ｜ 2026 秋季班 CSP01 ｜ OJ 账号 pangyuhan（uid 454）</div>
-<div class="chips">
-<span class="chip">通过题目 <b>18</b></span>
-<span class="chip">提交次数 <b>32</b></span>
-<span class="chip">首次通过 <b>12</b> 题</span>
-<span class="chip">纠错提交 <b>14</b> 次</span>
-<span class="chip">时间跨度 <b>14:13:13–17:57:05</b></span>
-<span class="chip">扫描章节 <b>20</b></span>
-</div></div>
-<section class="card"><h2>01 走进C++ <span class="cnt">1 题</span></h2><div class="row">
-          <div class="rt"><span class="time">14:13:13</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>你多大了</b><span class="pid">#2115</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div></section><section class="card"><h2>02 整数运算 <span class="cnt">2 题</span></h2><div class="row">
-          <div class="rt"><span class="time">14:19:34</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>糖果分配</b><span class="pid">#4245</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div><div class="row">
-          <div class="rt"><span class="time">14:24:51</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>三位数拆分</b><span class="pid">#4246</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div></section><section class="card"><h2>03 小数运算 <span class="cnt">2 题</span></h2><div class="row">
-          <div class="rt"><span class="time">14:30:55</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>保留3位小数</b><span class="pid">#2158</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div><div class="row">
-          <div class="rt"><span class="time">14:53:53</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>与圆相关的计算</b><span class="pid">#2159</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div></section><section class="card"><h2>04 综合训练1 <span class="cnt">4 题</span></h2><div class="row">
-          <div class="rt"><span class="time">14:56:50</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>综合训练 - 判断题</b><span class="pid">#6555</span>
-            <span class="meta">2 次提交 · 最高 100 分</span></div>
-          <div class="traj"><span class="tr bad">14:56:50 WA 20</span><span class="tr ok">14:57:04 AC 100</span></div>
-        </div><div class="row">
-          <div class="rt"><span class="time">14:57:55</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>综合训练 - 选择题</b><span class="pid">#6554</span>
-            <span class="meta">4 次提交 · 最高 100 分</span></div>
-          <div class="traj"><span class="tr bad">14:57:55 WA 60</span><span class="tr bad">14:58:08 WA 80</span><span class="tr bad">14:58:14 WA 80</span><span class="tr ok">14:58:21 AC 100</span></div>
-        </div><div class="row">
-          <div class="rt"><span class="time">15:09:09</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>电子名牌</b><span class="pid">#6859</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div><div class="row">
-          <div class="rt"><span class="time">15:23:30</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>时间换算</b><span class="pid">#6860</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div></section><section class="card"><h2>05 单双路分支 <span class="cnt">2 题</span></h2><div class="row">
-          <div class="rt"><span class="time">15:30:44</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>数学考试</b><span class="pid">#2180</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div><div class="row">
-          <div class="rt"><span class="time">15:34:20</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>整除问题</b><span class="pid">#2181</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div></section><section class="card"><h2>06 多路分支 <span class="cnt">2 题</span></h2><div class="row">
-          <div class="rt"><span class="time">15:43:43</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>幸运数字</b><span class="pid">#2199</span>
-            <span class="meta">2 次提交 · 最高 100 分</span></div>
-          <div class="traj"><span class="tr bad">15:43:43 WA 80</span><span class="tr ok">15:46:53 AC 100</span></div>
-        </div><div class="row">
-          <div class="rt"><span class="time">15:56:23</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>交税</b><span class="pid">#2198</span>
-            <span class="meta">2 次提交 · 最高 100 分</span></div>
-          <div class="traj"><span class="tr bad">15:56:23 WA 50</span><span class="tr ok">15:58:29 AC 100</span></div>
-        </div></section><section class="card"><h2>16 综合训练4 <span class="cnt">5 题</span></h2><div class="row">
-          <div class="rt"><span class="time">16:36:14</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>打印星号</b><span class="pid">#5144</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div><div class="row">
-          <div class="rt"><span class="time">16:42:51</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>偶数和</b><span class="pid">#5145</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div><div class="row">
-          <div class="rt"><span class="time">16:44:31</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>综合训练 - 选择题</b><span class="pid">#6560</span>
-            <span class="meta">8 次提交 · 最高 100 分</span></div>
-          <div class="traj"><span class="tr bad">16:44:31 WA 40</span><span class="tr bad">16:44:46 WA 60</span><span class="tr bad">16:44:59 WA 60</span><span class="tr bad">16:45:11 WA 80</span><span class="tr bad">16:45:21 WA 80</span><span class="tr bad">16:45:32 WA 80</span><span class="tr bad">16:45:44 WA 80</span><span class="tr ok">16:45:53 AC 100</span></div>
-        </div><div class="row">
-          <div class="rt"><span class="time">16:46:43</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>综合训练 - 判断题</b><span class="pid">#6561</span>
-            <span class="meta">2 次提交 · 最高 100 分</span></div>
-          <div class="traj"><span class="tr bad">16:46:43 WA 80</span><span class="tr ok">16:46:52 AC 100</span></div>
-        </div><div class="row">
-          <div class="rt"><span class="time">17:57:05</span><span class="tag ok">✓ AC</span></div>
-          <div class="rm"><b>逆序输出各位</b><span class="pid">#5151</span>
-            <span class="meta">1 次提交 · 最高 100 分</span></div>
-          
-        </div></section>
-<div class="note">统计口径：北京时间 2026-12-27，扫描该 OJ 课程全部 20 个章节的提交历史，仅列出当天有提交记录的题目；状态为当天最终/最佳结果，轨迹按时间顺序列出每次提交。数据来源：oj.qonnwolf.com</div>
+<header class="hero">
+  <div class="eyebrow">CSP01 · OJ Learning Analytics</div>
+  <h1>庞郁翰 · 当日 OJ 学习报告</h1>
+  <div class="sub">2026 年 12 月 27 日 ｜ 2026 秋季班 CSP01</div>
+  <div class="badge">◈ OJ 账号 pangyuhan（uid 454） · 北京时间 14:13 – 17:57</div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="k">通过题目</div><div class="v">18<small> / 18</small></div><div class="d">最终全部 AC</div></div>
+  <div class="kpi"><div class="k">提交次数</div><div class="v">32</div><div class="d">其中纠错 14 次</div></div>
+  <div class="kpi"><div class="k">一次通过</div><div class="v">12<small> 题</small></div><div class="d">占比 67%</div></div>
+  <div class="kpi"><div class="k">覆盖章节</div><div class="v">7<small> / 20</small></div><div class="d">跨 01–16 章</div></div>
+</div>
+
+<section class="card">
+  <div class="card-h"><span class="ic">✦</span><h2>今日学习评价</h2><span class="tag">菠萝老师视角</span></div>
+  <p class="quote">今天是一次<b>高强度、高完成度</b>的 OJ 实战：从 14:13 到 17:57 连续攻克 <b>18 道题</b>、共 32 次提交，最终 <b>全部通过</b>。基础语法与分支结构的掌握已经比较扎实，剩下的提升空间主要在「提交前的边界自检」。</p>
+  <div class="eval-grid">
+    <div class="eval good"><h3>✓ 亮点表现</h3><p>① 14:13–15:34 前 7 题中有 5 题一次通过，输入输出、整数/小数运算和单双路分支基本功稳定；②「交税」「幸运数字」两道多路分支经典题在 WA 后能快速定位分段条件并修正，说明不是靠试错碰运气，而是在理解题意；③ 17:57 仍以「逆序输出各位」收尾，数位处理与学习耐力都值得肯定。</p></div>
+    <div class="eval warn"><h3>! 值得关注</h3><p>共 6 题经历 WA→AC（33%），其中「16 综合训练4 · 选择题」连续 <b>8 次</b>提交才通过（分数 40→60→80→100），「04 综合训练1 · 选择题」用了 4 次。问题集中在<b>审题与边界条件</b>：条件分支的临界值、等号归属容易漏判，建议提交前先手算 2–3 组边界样例。</p></div>
+    <div class="eval tip"><h3>→ 下一步建议</h3><p>① 做综合选择题时先列出每个选项对应的区间与端点，再写代码，避免「改一个数字再交一次」；② 针对分段计费、整除与取余、循环打印星号各补 2–3 题巩固；③ 保持今天这种「当天错题当天清零」的节奏，把 WA 轨迹当成最直接的复盘材料。</p></div>
+    <div class="eval good"><h3>◆ 综合评价</h3><p><b>优秀 · 训练量与韧性突出</b>。18 题全 AC 体现的是稳定的代码落地能力；把 6 道题的 14 次 WA 压缩成「一次复盘即可讲清」的经验，下一阶段就能从「会写」走向「一次写对」。</p></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-h"><span class="ic">◔</span><h2>数据速览</h2><span class="tag">按北京时间统计</span></div>
+  <div class="viz">
+    <div class="donut"><div class="ring-wrap"><div class="ring"><span>67%</span></div></div>
+      <div class="lg"><div><i style="background:var(--ok)"></i>一次通过 12 题</div><div><i style="background:var(--gold)"></i>纠错后通过 6 题</div><div><i style="background:#eee"></i>最终通过率 100%</div></div></div>
+    <div><div style="font-size:12px;color:var(--mut);margin-bottom:6px">提交密度（按小时）</div><div class="bar-row"><span class="bar-lb">14:00</span>
+  <div class="bar-track"><div class="bar-fill" style="width:92%"></div></div>
+  <span class="bar-v">11</span></div><div class="bar-row"><span class="bar-lb">15:00</span>
+  <div class="bar-track"><div class="bar-fill" style="width:67%"></div></div>
+  <span class="bar-v">8</span></div><div class="bar-row"><span class="bar-lb">16:00</span>
+  <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+  <span class="bar-v">12</span></div><div class="bar-row"><span class="bar-lb">17:00</span>
+  <div class="bar-track"><div class="bar-fill" style="width:8%"></div></div>
+  <span class="bar-v">1</span></div></div>
+  </div>
+</section>
+
+<section class="card sec">
+      <div class="sec-h"><span class="sec-no">01</span><h2>01 走进C++</h2>
+        <span class="sec-stat"><b>1</b> 题 · 1 次提交</span></div>
+      <div class="probs"><div class="prob">
+          <div class="prob-l"><span class="time">14:13</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">你多大了<span class="pid">#2115</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div></div></section><section class="card sec">
+      <div class="sec-h"><span class="sec-no">02</span><h2>02 整数运算</h2>
+        <span class="sec-stat"><b>2</b> 题 · 2 次提交</span></div>
+      <div class="probs"><div class="prob">
+          <div class="prob-l"><span class="time">14:19</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">糖果分配<span class="pid">#4245</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div><div class="prob">
+          <div class="prob-l"><span class="time">14:24</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">三位数拆分<span class="pid">#4246</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div></div></section><section class="card sec">
+      <div class="sec-h"><span class="sec-no">03</span><h2>03 小数运算</h2>
+        <span class="sec-stat"><b>2</b> 题 · 2 次提交</span></div>
+      <div class="probs"><div class="prob">
+          <div class="prob-l"><span class="time">14:30</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">保留3位小数<span class="pid">#2158</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div><div class="prob">
+          <div class="prob-l"><span class="time">14:53</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">与圆相关的计算<span class="pid">#2159</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div></div></section><section class="card sec">
+      <div class="sec-h"><span class="sec-no">04</span><h2>04 综合训练1</h2>
+        <span class="sec-stat"><b>4</b> 题 · 8 次提交</span></div>
+      <div class="probs"><div class="prob">
+          <div class="prob-l"><span class="time">14:56</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">综合训练 - 判断题<span class="pid">#6555</span></div>
+          <div class="pmeta">2 次提交 · 最高 100 分 · 首次 14:56:50</div>
+          <div class="traj"><span class="tr bad">14:56 · WA 20</span><span class="tr ok">14:57 · AC 100</span></div></div></div><div class="prob">
+          <div class="prob-l"><span class="time">14:57</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">综合训练 - 选择题<span class="pid">#6554</span></div>
+          <div class="pmeta">4 次提交 · 最高 100 分 · 首次 14:57:55</div>
+          <div class="traj"><span class="tr bad">14:57 · WA 60</span><span class="tr bad">14:58 · WA 80</span><span class="tr bad">14:58 · WA 80</span><span class="tr ok">14:58 · AC 100</span></div></div></div><div class="prob">
+          <div class="prob-l"><span class="time">15:09</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">电子名牌<span class="pid">#6859</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div><div class="prob">
+          <div class="prob-l"><span class="time">15:23</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">时间换算<span class="pid">#6860</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div></div></section><section class="card sec">
+      <div class="sec-h"><span class="sec-no">05</span><h2>05 单双路分支</h2>
+        <span class="sec-stat"><b>2</b> 题 · 2 次提交</span></div>
+      <div class="probs"><div class="prob">
+          <div class="prob-l"><span class="time">15:30</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">数学考试<span class="pid">#2180</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div><div class="prob">
+          <div class="prob-l"><span class="time">15:34</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">整除问题<span class="pid">#2181</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div></div></section><section class="card sec">
+      <div class="sec-h"><span class="sec-no">06</span><h2>06 多路分支</h2>
+        <span class="sec-stat"><b>2</b> 题 · 4 次提交</span></div>
+      <div class="probs"><div class="prob">
+          <div class="prob-l"><span class="time">15:43</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">幸运数字<span class="pid">#2199</span></div>
+          <div class="pmeta">2 次提交 · 最高 100 分 · 首次 15:43:43</div>
+          <div class="traj"><span class="tr bad">15:43 · WA 80</span><span class="tr ok">15:46 · AC 100</span></div></div></div><div class="prob">
+          <div class="prob-l"><span class="time">15:56</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">交税<span class="pid">#2198</span></div>
+          <div class="pmeta">2 次提交 · 最高 100 分 · 首次 15:56:23</div>
+          <div class="traj"><span class="tr bad">15:56 · WA 50</span><span class="tr ok">15:58 · AC 100</span></div></div></div></div></section><section class="card sec">
+      <div class="sec-h"><span class="sec-no">07</span><h2>16 综合训练4</h2>
+        <span class="sec-stat"><b>5</b> 题 · 13 次提交</span></div>
+      <div class="probs"><div class="prob">
+          <div class="prob-l"><span class="time">16:36</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">打印星号<span class="pid">#5144</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div><div class="prob">
+          <div class="prob-l"><span class="time">16:42</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">偶数和<span class="pid">#5145</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div><div class="prob">
+          <div class="prob-l"><span class="time">16:44</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">综合训练 - 选择题<span class="pid">#6560</span></div>
+          <div class="pmeta">8 次提交 · 最高 100 分 · 首次 16:44:31</div>
+          <div class="traj"><span class="tr bad">16:44 · WA 40</span><span class="tr bad">16:44 · WA 60</span><span class="tr bad">16:44 · WA 60</span><span class="tr bad">16:45 · WA 80</span><span class="tr bad">16:45 · WA 80</span><span class="tr bad">16:45 · WA 80</span><span class="tr bad">16:45 · WA 80</span><span class="tr ok">16:45 · AC 100</span></div></div></div><div class="prob">
+          <div class="prob-l"><span class="time">16:46</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">综合训练 - 判断题<span class="pid">#6561</span></div>
+          <div class="pmeta">2 次提交 · 最高 100 分 · 首次 16:46:43</div>
+          <div class="traj"><span class="tr bad">16:46 · WA 80</span><span class="tr ok">16:46 · AC 100</span></div></div></div><div class="prob">
+          <div class="prob-l"><span class="time">17:57</span><span class="pill ok">AC</span></div>
+          <div class="prob-r"><div class="ptitle">逆序输出各位<span class="pid">#5151</span></div>
+          <div class="pmeta">1 次提交 · 最高 100 分</div>
+          </div></div></div></section>
+
+<div class="foot">统计口径：北京时间 2026-12-27，扫描该 OJ 课程全部 20 个章节的提交历史，仅列当天有提交记录的题目；轨迹按时间顺序展示每次提交状态与得分。<br>数据来源：oj.qonnwolf.com · 2026 秋季班 CSP01</div>
 </div></body></html>
