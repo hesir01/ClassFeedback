@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSP01-17 循环加强① · 读代码与执行次数</title>
+<style>
+:root{
+  --bg0:#0F172A; --bg1:#1E293B; --bg2:#1a2436;
+  --glass:rgba(255,255,255,.07); --glassb:rgba(255,255,255,.14);
+  --txt:#F8FAFC; --txt2:#CBD5E1; --dim:#94A3B8;
+  --cyan:#22D3EE; --cyanD:#06B6D4; --gold:#FBBF24;
+  --green:#34D399; --red:#F87171; --orange:#FB923C;
+  --line:rgba(255,255,255,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 55%,#243349 100%);
+  color:var(--txt);font-size:15px;line-height:1.7;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+
+/* 顶栏 */
+header{flex:none;display:flex;align-items:center;gap:14px;padding:10px 18px;
+  background:rgba(15,23,42,.65);border-bottom:1px solid var(--glassb);backdrop-filter:blur(10px)}
+header .logo{font-size:22px}
+header h1{font-size:17px;font-weight:700;letter-spacing:.5px}
+header .sub{color:var(--dim);font-size:12.5px}
+header .spacer{flex:1}
+.tbtn{border:1px solid var(--glassb);background:var(--glass);color:var(--txt);
+  padding:7px 14px;border-radius:99px;cursor:pointer;font-size:13px;transition:.3s ease;white-space:nowrap}
+.tbtn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(34,211,238,.25);border-color:var(--cyan)}
+.tbtn.on{background:var(--cyanD);border-color:var(--cyanD)}
+
+/* 主区 */
+#main{flex:1;display:flex;min-height:0}
+
+/* 左栏 */
+#side{flex:none;width:30%;min-width:320px;max-width:480px;overflow-y:auto;
+  padding:18px;border-right:1px solid var(--line);background:rgba(15,23,42,.5);
+  transition:margin-left .32s ease,opacity .32s ease}
+#side.hidden{margin-left:-100%;opacity:0;pointer-events:none}
+.card{background:var(--glass);border:1px solid var(--glassb);border-radius:14px;
+  padding:14px 16px;margin-bottom:14px}
+.card h3{font-size:14px;color:var(--cyan);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card li{margin:5px 0 5px 18px;font-size:13.5px;color:var(--txt2)}
+.goal{display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-size:13.5px;color:var(--txt2);cursor:pointer}
+.goal input{margin-top:5px;accent-color:var(--cyan);cursor:pointer}
+.goal input:checked + span{color:var(--dim);text-decoration:line-through}
+.formula{background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25);
+  border-radius:10px;padding:9px 12px;margin:7px 0;font-size:13px;color:#A5F3FC;
+  font-family:Menlo,Consolas,monospace}
+.motto{font-size:13px;color:var(--gold)}
+#showSide{display:none;position:absolute;top:70px;left:12px;z-index:30}
+
+/* 画布区 */
+#stage{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+#canvas{flex:1;min-height:0;overflow-y:auto;padding:20px 24px}
+#canvas::-webkit-scrollbar,#side::-webkit-scrollbar{width:8px}
+#canvas::-webkit-scrollbar-thumb,#side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:4px}
+
+/* 控制面板（文档流） */
+#panel{flex:none;background:rgba(15,23,42,.75);border-top:1px solid var(--glassb);
+  backdrop-filter:blur(10px);padding:12px 20px;transition:.3s ease}
+#panel.hidden{display:none}
+#panelRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#panelRow label{font-size:13px;color:var(--txt2)}
+#panelRow select{background:var(--bg2);color:var(--txt);border:1px solid var(--glassb);
+  border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+#panelRow input[type=range]{width:150px;accent-color:var(--cyan)}
+#panelRow .val{color:var(--cyan);font-family:Menlo,monospace;min-width:34px;display:inline-block}
+.pbtn{border:1px solid var(--glassb);background:var(--glass);color:var(--txt);
+  padding:7px 16px;border-radius:99px;cursor:pointer;font-size:13px;transition:.3s ease}
+.pbtn:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 6px 14px rgba(34,211,238,.25)}
+#togglePanel{position:absolute;right:14px;bottom:12px;z-index:25;display:none}
+
+/* 代码块 */
+pre{background:#0b1220;border:1px solid rgba(34,211,238,.25);border-radius:12px;
+  padding:14px 16px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;
+  line-height:1.65;color:#E2E8F0;overflow-x:auto;margin:10px 0}
+.kw{color:#7DD3FC}.num{color:#FBBF24}.str{color:#86EFAC}.cm{color:#64748B}
+.op{color:#F0ABFC}.fn{color:#FDA4AF}
+
+/* 追踪动画 */
+.trace-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:6px}
+.codebox{flex:1;min-width:280px}
+.tblwrap{flex:1.4;min-width:300px;overflow-x:auto}
+table.trace{border-collapse:collapse;width:100%;font-family:Menlo,monospace;font-size:13.5px}
+table.trace th{background:rgba(34,211,238,.15);color:#A5F3FC;padding:7px 12px;border:1px solid var(--line);font-weight:600}
+table.trace td{padding:6px 12px;border:1px solid var(--line);text-align:center;color:var(--txt2)}
+table.trace tr.cur td{background:rgba(34,211,238,.18);color:#fff}
+table.trace tr.cur td.first{color:var(--cyan);font-weight:700}
+table.trace tr.fail td{opacity:.45;color:var(--orange)}
+table.trace tr.fail td.first{color:var(--orange)}
+.verdict{margin-top:12px;padding:10px 16px;border-radius:10px;font-size:14px;display:none}
+.verdict.ok{display:block;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#A7F3D0}
+.verdict .big{font-size:20px;font-weight:700;color:var(--green)}
+
+/* 步骤卡 */
+.stepgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:8px}
+.stepcard{background:var(--glass);border:1px solid var(--glassb);border-radius:12px;padding:12px 14px;transition:.3s ease;cursor:pointer}
+.stepcard:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.stepcard .no{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--cyanD);
+  text-align:center;line-height:24px;font-size:13px;font-weight:700;margin-right:8px}
+.stepcard h4{display:inline;font-size:14px;color:#A5F3FC}
+.stepcard p{font-size:13px;color:var(--txt2);margin-top:7px}
+.stepcard code{color:var(--gold);font-family:Menlo,monospace}
+
+/* 分类演示 */
+.demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:8px}
+.demo-card{background:var(--glass);border:1px solid var(--glassb);border-radius:14px;padding:14px 16px}
+.demo-card h4{color:#A5F3FC;font-size:14px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:34px}
+.chip{padding:4px 10px;border-radius:8px;font-family:Menlo,monospace;font-size:13px;
+  background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.4);color:#A5F3FC;
+  animation:pop .35s ease}
+.chip.ghost{opacity:.45;border-style:dashed}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.count-line{margin-top:10px;font-size:14px}
+.count-line b{color:var(--gold);font-size:18px}
+.demo-ctrl{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo-ctrl input[type=range]{width:110px;accent-color:var(--cyan)}
+.demo-ctrl .v{color:var(--cyan);font-family:Menlo,monospace}
+
+/* 例题区 */
+.ex{background:var(--glass);border:1px solid var(--glassb);border-radius:14px;padding:16px 18px;margin:16px 0}
+.ex-tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:12px;margin-bottom:8px}
+.ex-tag.t1{background:rgba(34,211,238,.15);color:#A5F3FC}
+.ex-tag.t2{background:rgba(251,191,36,.15);color:#FDE68A}
+.ex-tag.t3{background:rgba(52,211,153,.15);color:#A7F3D0}
+.ex h4{font-size:16px;margin-bottom:6px}
+.ex .q{color:var(--txt2);font-size:14px}
+.exbtn{margin-top:10px;border:1px solid var(--glassb);background:rgba(34,211,238,.12);
+  color:#A5F3FC;padding:7px 16px;border-radius:99px;cursor:pointer;font-size:13px;transition:.3s ease}
+.exbtn:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.ans{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.ans.show{display:block;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ans .pt{color:var(--gold);font-size:13.5px;margin-bottom:6px}
+
+/* 快问快答 */
+.quiz-item{background:var(--glass);border:1px solid var(--glassb);border-radius:12px;padding:13px 15px;margin:10px 0}
+.quiz-item .qq{font-size:14px;margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{border:1px solid var(--glassb);background:rgba(255,255,255,.04);border-radius:9px;
+  padding:8px 13px;font-size:13.5px;cursor:pointer;transition:.25s ease;color:var(--txt2);text-align:left}
+.opt:hover{border-color:var(--cyan);color:#fff}
+.opt.right{background:rgba(52,211,153,.18);border-color:var(--green);color:#A7F3D0}
+.opt.wrong{background:rgba(248,113,113,.15);border-color:var(--red);color:#FCA5A5}
+.quiz-exp{display:none;margin-top:8px;font-size:13px;color:var(--gold)}
+.quiz-exp.show{display:block}
+
+/* 快答对错横幅 */
+#banner{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-20px);
+  padding:10px 26px;border-radius:99px;font-size:15px;font-weight:700;z-index:60;
+  opacity:0;pointer-events:none;transition:.35s ease}
+#banner.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#banner.good{background:rgba(52,211,153,.9);color:#064E3B}
+#banner.bad{background:rgba(248,113,113,.9);color:#7F1D1D}
+
+/* 小测验面板 */
+#quizFab{position:absolute;right:16px;bottom:64px;z-index:40}
+#quizPanel{position:fixed;right:16px;bottom:64px;width:380px;max-height:70vh;z-index:50;
+  background:rgba(15,23,42,.95);border:1px solid var(--glassb);border-radius:16px;
+  backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;flex-direction:column}
+#quizPanel.show{display:flex}
+#quizPanel .qh{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+#quizPanel .qh b{color:#A5F3FC}
+#quizPanel .qh .x{margin-left:auto;cursor:pointer;color:var(--dim);font-size:18px;padding:0 4px}
+#quizPanel .qh .x:hover{color:#fff}
+#quizBody{overflow-y:auto;padding:12px 16px}
+.q-item{margin-bottom:14px}
+.q-item .qq{font-size:13.5px;margin-bottom:7px;color:var(--txt)}
+.q-item .qq code{color:var(--gold)}
+.q-exp{display:none;font-size:12.5px;color:var(--gold);margin-top:6px}
+.q-exp.show{display:block}
+#quizScore{padding:10px 16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--txt2)}
+
+/* 小结 */
+.summary li{margin:6px 0 6px 18px}
+summary h2, .sec-title{font-size:19px;color:#A5F3FC;margin:26px 0 10px;display:flex;align-items:center;gap:8px;
+  padding-bottom:6px;border-bottom:1px solid var(--line)}
+.sec-title:first-child{margin-top:0}
+.note{background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.35);border-radius:10px;
+  padding:10px 14px;font-size:13.5px;color:#FDBA74;margin:10px 0}
+.tip{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);border-radius:10px;
+  padding:10px 14px;font-size:13.5px;color:#A7F3D0;margin:10px 0}
+code.inline{color:var(--gold);font-family:Menlo,monospace;font-size:.92em}
+footer{flex:none;text-align:center;color:var(--dim);font-size:12px;padding:8px;border-top:1px solid var(--line);
+  background:rgba(15,23,42,.6)}
+
+@media(max-width:900px){
+  #side{position:absolute;z-index:20;height:100%;box-shadow:8px 0 30px rgba(0,0,0,.5)}
+  #side.hidden{margin-left:-110%}
+}
+@media print{ body{overflow:visible;height:auto} #panel,#quizFab,#quizPanel,header .tbtn{display:none!important} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="logo">🔄</span>
+    <div><h1>CSP01-17 循环加强① · 读代码与执行次数</h1>
+    <div class="sub">人肉调试器神功：变量取值表 · 次数公式 · 边界值 · 输出预测</div></div>
+    <div class="spacer"></div>
+    <button class="tbtn" id="btnSide" onclick="toggleSide()">❮ 收起知识栏</button>
+    <button class="tbtn" onclick="location.reload()">🔄 重置</button>
+    <button class="tbtn" onclick="toggleFull()">⛶ 全屏</button>
+  </header>
+
+  <div id="main">
+    <aside id="side">
+      <div class="card">
+        <h3>🎯 学习目标</h3>
+        <label class="goal"><input type="checkbox"><span>会列变量取值表，手算循环执行次数</span></label>
+        <label class="goal"><input type="checkbox"><span>记住三类高频次数：等差公式、倍增结论、递减列表</span></label>
+        <label class="goal"><input type="checkbox"><span>会算循环结束后循环变量的值（边界值）</span></label>
+        <label class="goal"><input type="checkbox"><span>不上机，在纸上预测带筛选的循环输出</span></label>
+      </div>
+      <div class="card">
+        <h3>🧮 核心公式</h3>
+        <div class="formula">等差：次数 = (末 − 首)/步长 + 1</div>
+        <div class="formula">倍增（i=1 起，i&lt;=n）：⌊log₂n⌋ + 1 次</div>
+        <div class="formula">while(n&gt;1) n/=2：执行 ⌊log₂n⌋ 次</div>
+        <div class="formula">while(t--)：t 次，结束后 t = −1</div>
+      </div>
+      <div class="card">
+        <h3>🪡 原理：什么是"人肉调试器"</h3>
+        <li>调试器有个"单步执行"按钮：按一下，程序走一步。</li>
+        <li>变量取值表就是你脑子里的单步按钮：每轮一行，记录每个变量怎么变。</li>
+        <li>像记账：一笔一行，账本清楚，答案自己浮出来。</li>
+        <li>GESP/CSP 阅读程序题不许上机，靠的就是这本"账"。</li>
+      </div>
+      <div class="card">
+        <h3>⭐ 为什么重要</h3>
+        <li>GESP、CSP 笔试大量题目：给代码，问执行几次、输出什么。</li>
+        <li>靠瞪眼猜会错；列表格是职业选手的标准做法。</li>
+        <li>写代码出 bug 时，列表格也能帮你找到哪一步开始不对。</li>
+      </div>
+      <div class="card">
+        <h3>📖 口诀</h3>
+        <div class="motto">等差用公式，倍增背结论，其余列表格。</div>
+        <div class="motto">循环结束的 i，永远比最后一次多走一步。</div>
+      </div>
+    </aside>
+
+    <div id="stage">
+      <button class="tbtn" id="showSide" onclick="toggleSide()">📚 知识栏</button>
+
+      <div id="canvas">
+        <!-- ═══ 1. 追踪实验室 ═══ -->
+        <div class="sec-title">🧪 追踪实验室 · 单步看变量取值表</div>
+        <p style="color:var(--txt2);font-size:14px">选一段代码，点 ▶ 单步播放。右边表格每轮记一行，像调试器一样看变量怎么变。重点观察：<b style="color:#FDBA74">25/2=12，整数除法砍尾巴！</b></p>
+        <div class="trace-wrap">
+          <div class="codebox">
+<pre id="traceCode"></pre>
+          </div>
+          <div class="tblwrap">
+            <table class="trace" id="traceTable">
+              <thead><tr id="traceHead"><th>轮次</th><th>判断前</th><th>更新后</th></tr></thead>
+              <tbody id="traceBody"></tbody>
+            </table>
+            <div class="verdict" id="traceVerdict"></div>
+          </div>
+        </div>
+
+        <div class="sec-title">📌 标准四步法 · 读代码就这样读</div>
+        <div class="stepgrid">
+          <div class="stepcard"><span class="no">1</span><h4>圈变量</h4><p>找出循环里所有会变的量，如 <code>i、n、cnt</code>。</p></div>
+          <div class="stepcard"><span class="no">2</span><h4>列表格</h4><p>每轮一行，写清"进入前的值"和"跑完后的值"。</p></div>
+          <div class="stepcard"><span class="no">3</span><h4>标出口</h4><p>找到第一个不满足条件就退出的那一行。</p></div>
+          <div class="stepcard"><span class="no">4</span><h4>下结论</h4><p>数行数 = 次数；最后一行 = 结束时的值。</p></div>
+        </div>
+
+        <!-- ═══ 2. 三类次数 ═══ -->
+        <div class="sec-title">🔢 三类高频次数 · 拖滑块自己看</div>
+        <div class="demo-grid">
+          <div class="demo-card">
+            <h4>① 等差递增 i += 2</h4>
+<pre>for (int i = 3; i &lt;= <span id="apN">17</span>; i += 2)</pre>
+            <div class="demo-ctrl">上界 n <input type="range" id="apSlider" min="5" max="31" step="2" value="17" oninput="apDemo()"><span class="v" id="apV">17</span>
+              <button class="pbtn" onclick="apPlay()">▶ 播放</button></div>
+            <div class="chips" id="apChips"></div>
+            <div class="count-line">执行 <b id="apCnt">8</b> 次；公式 <span id="apF" style="color:var(--green)">(17−3)/2+1 = 8</span> ✓</div>
+          </div>
+          <div class="demo-card">
+            <h4>② 倍增 i *= 2</h4>
+<pre>for (int i = 1; i &lt;= <span id="dbN">100</span>; i *= 2)</pre>
+            <div class="demo-ctrl">上界 n <input type="range" id="dbSlider" min="2" max="200" value="100" oninput="dbDemo()"><span class="v" id="dbV">100</span>
+              <button class="pbtn" onclick="dbPlay()">▶ 播放</button></div>
+            <div class="chips" id="dbChips"></div>
+            <div class="count-line">执行 <b id="dbCnt">7</b> 次；<span id="dbNtxt">100</span> 很大也才 <span id="dbF" style="color:var(--green)">7</span> 次，这就是倍增的威力</div>
+          </div>
+          <div class="demo-card">
+            <h4>③ 递减退出 while(t--)</h4>
+<pre>int t = <span id="whN">5</span>;
+while (t--) { }</pre>
+            <div class="demo-ctrl">初值 t <input type="range" id="whSlider" min="1" max="10" value="5" oninput="whDemo()"><span class="v" id="whV">5</span>
+              <button class="pbtn" onclick="whPlay()">▶ 播放</button></div>
+            <div class="chips" id="whChips"></div>
+            <div class="count-line">执行 <b id="whCnt">5</b> 次；结束后 t = <span id="whEnd" style="color:var(--orange)">−1</span>（先判断再减 1）</div>
+          </div>
+        </div>
+        <div class="tip">🧭 口诀：<b>等差用公式，倍增背结论，其余列表格。</b></div>
+
+        <!-- ═══ 3. 边界值 ═══ -->
+        <div class="sec-title">🚪 边界值侦探 · 循环结束后 i 停在哪</div>
+        <p style="color:var(--txt2);font-size:14px">点卡片看答案。记住：<b style="color:#FDBA74">循环结束的 i，永远比最后一次执行时多走一步。</b></p>
+        <div class="stepgrid">
+          <div class="stepcard" onclick="flip(this,'结束 i = <b style=&quot;color:#34D399&quot;>6</b><br>i=5 跑完后先加成 6，再判断 6&lt;=5 不成立才退出。')">
+            <span class="no">?</span><h4>for (i = 1; i &lt;= 5; i++)</h4><p>点击看结束时的 i</p></div>
+          <div class="stepcard" onclick="flip(this,'结束 i = <b style=&quot;color:#34D399&quot;>5</b><br>i=4 跑完后加成 5，5&lt;5 不成立退出，5 没被执行。')">
+            <span class="no">?</span><h4>for (i = 1; i &lt; 5; i++)</h4><p>点击看结束时的 i</p></div>
+          <div class="stepcard" onclick="flip(this,'结束 i = <b style=&quot;color:#34D399&quot;>−1</b><br>i=0 时先判断 0&gt;0 假，再减成 −1。i-- 的先判断后减要记牢。')">
+            <span class="no">?</span><h4>int i=10; while (i-- &gt; 0)</h4><p>点击看结束时的 i</p></div>
+          <div class="stepcard" onclick="flip(this,'结束后 i = <b style=&quot;color:#34D399&quot;>243</b><br>i=81 时 81&lt;100 成立 → ×3=243；再判断 243&lt;100 假退出。')">
+            <span class="no">?</span><h4>int i=1; while (i &lt; 100) i *= 3</h4><p>点击看结束时的 i</p></div>
+        </div>
+        <div class="note">⚠️ GESP 高频陷阱：判断题"循环结束后循环变量的值一定满足循环条件"——<b>错！</b>恰恰是<b>不满足</b>才退出。</div>
+
+        <!-- ═══ 4. 例题 ═══ -->
+        <div class="sec-title">📖 课堂例题 · 先自己想，再点开答案</div>
+
+        <div class="ex">
+          <span class="ex-tag t1">例题 1 · 执行次数基础</span>
+          <h4>for (int i = 2; i &lt;= 32; i *= 2) 执行几次？</h4>
+          <button class="exbtn" onclick="showAns(this)">👁 看答案</button>
+          <div class="ans">
+            <div class="pt">列表：i = 2 → 4 → 8 → 16 → 32（5 次都执行），下一个 64 &gt; 32 退出。</div>
+<pre>轮次:  1    2    3    4    5     6
+i  :  2    4    8   16   32    64→退出
+执行 ✓  ✓    ✓    ✓    ✓    ✗</pre>
+            <div class="pt">答案：<b style="color:var(--green)">5 次</b>。倍增题列表最稳，别心算。</div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <span class="ex-tag t2">例题 2 · 水仙花数（阅读 + 验证）</span>
+          <h4>153 为什么是水仙花数？再输出 100~999 所有水仙花数</h4>
+          <p class="q">先口算：1³ + 5³ + 3³ = 1 + 125 + 27 = 153 ✓ 拆位三件套：百位 n/100、十位 n/10%10、个位 n%10</p>
+          <button class="exbtn" onclick="showAns(this)">👁 看答案</button>
+          <div class="ans">
+<pre><span class="kw">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">for</span> (<span class="kw">int</span> n = <span class="num">100</span>; n &lt;= <span class="num">999</span>; n++) {
+        <span class="kw">int</span> a = n / <span class="num">100</span>, b = n / <span class="num">10</span> % <span class="num">10</span>, c = n % <span class="num">10</span>;
+        <span class="kw">if</span> (a*a*a + b*b*b + c*c*c == n) cout &lt;&lt; n &lt;&lt; endl;
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+            <div class="pt">输出：<b style="color:var(--green)">153 370 371 407</b>。思路：人先口算验证 153，再让机器批量跑——人肉调试器与真机配合。</div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <span class="ex-tag t3">例题 3 · 尾数筛选</span>
+          <h4>输出 1~n 中个位是 5 或 8 的数</h4>
+          <button class="exbtn" onclick="showAns(this)">👁 看答案</button>
+          <div class="ans">
+<pre><span class="kw">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="kw">int</span> n; cin &gt;&gt; n;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= n; i++) {
+        <span class="kw">int</span> g = i % <span class="num">10</span>;
+        <span class="kw">if</span> (g == <span class="num">5</span> || g == <span class="num">8</span>) cout &lt;&lt; i &lt;&lt; endl;
+    }
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+            <div class="pt">方法：先列全集，再逐步划掉。筛选类读程序题就用这招。</div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <span class="ex-tag t2">例题 4 · 读代码预测输出（综合）</span>
+          <h4>这段代码输出什么？执行几次？</h4>
+<pre><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">20</span>; i++) {
+    <span class="kw">if</span> (i % <span class="num">3</span> == <span class="num">0</span> &amp;&amp; i % <span class="num">5</span> != <span class="num">0</span>) cout &lt;&lt; i &lt;&lt; <span class="str">" "</span>;
+}</pre>
+          <button class="exbtn" onclick="showAns(this)">👁 看答案</button>
+          <div class="ans">
+            <div class="pt">3 的倍数：3 6 9 12 15 18，划掉同时是 5 的倍数的 15，剩：</div>
+            <div class="pt" style="font-size:16px">输出 <b style="color:var(--green)">3 6 9 12 18</b>；循环体执行 <b style="color:var(--green)">20</b> 次（条件判断 21 次，输出 5 次）。</div>
+          </div>
+        </div>
+
+        <!-- ═══ 5. 快问快答 ═══ -->
+        <div class="sec-title">⚡ 快问快答 · 全班抢答</div>
+        <div class="quiz-item">
+          <div class="qq">Q1　for (int i = 10; i &gt;= 0; i -= 3) 执行几次？</div>
+          <div class="opts" data-a="1">
+            <button class="opt">3 次</button>
+            <button class="opt">4 次</button>
+            <button class="opt">5 次</button>
+          </div>
+          <div class="quiz-exp">i = 10, 7, 4, 1 共 4 次；下一个 −2 &lt; 0 退出。</div>
+        </div>
+        <div class="quiz-item">
+          <div class="qq">Q2　int i = 1; while (i &lt; 100) i *= 3; 结束后 i = ？</div>
+          <div class="opts" data-a="2">
+            <button class="opt">81</button>
+            <button class="opt">100</button>
+            <button class="opt">243</button>
+          </div>
+          <div class="quiz-exp">1→3→9→27→81 都执行；81&lt;100 成立再乘成 243，243&lt;100 不成立退出。</div>
+        </div>
+        <div class="quiz-item">
+          <div class="qq">Q3　判断：for 循环结束后，循环变量的值一定满足循环条件。</div>
+          <div class="opts" data-a="1">
+            <button class="opt">√ 对</button>
+            <button class="opt">✗ 错</button>
+          </div>
+          <div class="quiz-exp">错！恰恰是不满足条件才退出。比如 i&lt;=5 跑完，i 停在 6。</div>
+        </div>
+
+        <!-- ═══ 6. 小结 ═══ -->
+        <div class="sec-title">🎒 课堂小结</div>
+        <div class="card summary">
+          <li>今天练的是<b style="color:#A5F3FC">"人肉调试器"</b>神功：变量取值表 = 调试器的单步执行。</li>
+          <li><span class="motto">等差用公式，倍增背结论，其余列表格。</span></li>
+          <li>循环结束后的 i，永远比最后一次执行时<b style="color:#FDBA74">多走一步</b>。</li>
+          <li>筛选类输出：先列全集，再逐步划掉。</li>
+          <li>下节课<b style="color:#FDE68A">循环加强②</b>：嵌套循环追踪与程序纠错，循环套循环，一层层剥开看！</li>
+        </div>
+        <div style="text-align:center;color:var(--dim);font-size:13px;margin:26px 0 10px">
+          把每道题都当成一次单步调试，你就是最快的人肉调试器 💪<br>
+          由 FlyAIBox 互动课件大师为你生成 ❤️
+        </div>
+      </div>
+
+      <!-- 控制面板（文档流） -->
+      <div id="panel">
+        <div id="panelRow">
+          <label>演示代码</label>
+          <select id="traceSel" onchange="traceReset()">
+            <option value="w">while(n&gt;1) n/=2　· n=100</option>
+            <option value="a">for(i=1;i&lt;=n;i*=2)　· n=100</option>
+            <option value="f">for(i=3;i&lt;=17;i+=2)　等差</option>
+            <option value="t">int t=5; while(t--)</option>
+          </select>
+          <button class="pbtn" id="tracePlayBtn" onclick="tracePlay()">▶ 播放</button>
+          <button class="pbtn" onclick="traceStep()">⏭ 单步</button>
+          <button class="pbtn" onclick="traceReset(true)">🔁 重置</button>
+          <label>速度</label>
+          <input type="range" id="traceSpeed" min="1" max="5" value="3">
+          <span style="color:var(--dim);font-size:12.5px" id="traceState"></span>
+        </div>
+      </div>
+      <button class="pbtn" id="togglePanel" onclick="togglePanel()">⚙ 控制台</button>
+
+      <button class="tbtn" id="quizFab" onclick="toggleQuiz()">📝 小测验</button>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+
+  <div id="quizPanel">
+    <div class="qh"><b>📝 小测验（4 题）</b><span class="x" onclick="toggleQuiz()">✕</span></div>
+    <div id="quizBody">
+      <div class="q-item">
+        <div class="qq">1. for (int i = 1; i &lt;= 64; i *= 2) 执行几次？</div>
+        <div class="opts" data-a="1">
+          <button class="opt">6 次</button>
+          <button class="opt">7 次</button>
+          <button class="opt">64 次</button>
+        </div>
+        <div class="q-exp">i = 1,2,4,8,16,32,64 共 7 次；128 超出退出。</div>
+      </div>
+      <div class="q-item">
+        <div class="qq">2. int n = 100; while (n &gt; 1) n /= 2; 结束时 n = ？</div>
+        <div class="opts" data-a="0">
+          <button class="opt">1</button>
+          <button class="opt">0</button>
+          <button class="opt">2</button>
+        </div>
+        <div class="q-exp">100→50→25→12→6→3→1，共 6 次，结束时 n=1。</div>
+      </div>
+      <div class="q-item">
+        <div class="qq">3. for (int i = 3; i &lt;= 17; i += 2) 用公式算次数？</div>
+        <div class="opts" data-a="1">
+          <button class="opt">(17−3)/2 = 7</button>
+          <button class="opt">(17−3)/2 + 1 = 8</button>
+          <button class="opt">17 − 3 = 14</button>
+        </div>
+        <div class="q-exp">等差公式别忘了 +1：i = 3,5,7,9,11,13,15,17 共 8 个。</div>
+      </div>
+      <div class="q-item">
+        <div class="qq">4. for (int i = 1; i &lt;= 5; i++) 结束后 i = ？</div>
+        <div class="opts" data-a="1">
+          <button class="opt">5</button>
+          <button class="opt">6</button>
+          <button class="opt">4</button>
+        </div>
+        <div class="q-exp">i=5 执行完后先加成 6，6&lt;=5 不成立才退出。</div>
+      </div>
+    </div>
+    <div id="quizScore">已答 0 / 4</div>
+  </div>
+</div>
+
+<footer>溯源：CSP01-17_循环加强①.md · GESP 阅读程序专项 · 建议配投影使用</footer>
+
+<script>
+/* ---------- 面板开关 ---------- */
+function toggleSide(){
+  const s=document.getElementById('side'),b=document.getElementById('btnSide'),h=document.getElementById('showSide');
+  const hid=s.classList.toggle('hidden');
+  b.style.display=hid?'none':'';
+  h.style.display=hid?'block':'none';
+}
+function toggleFull(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+function togglePanel(){
+  const p=document.getElementById('panel'),b=document.getElementById('togglePanel');
+  const hid=p.classList.toggle('hidden');
+  b.style.display=hid?'block':'none';
+}
+function toggleQuiz(){
+  document.getElementById('quizPanel').classList.toggle('show');
+}
+function showAns(btn){
+  const a=btn.nextElementSibling;
+  const on=a.classList.toggle('show');
+  btn.textContent=on?'🙈 收起答案':'👁 看答案';
+}
+function flip(card,html){
+  const p=card.querySelector('p');
+  if(card.dataset.open){ p.innerHTML=card.dataset.open; delete card.dataset.open; }
+  else{ card.dataset.open=p.innerHTML; p.innerHTML=html; }
+}
+
+/* ---------- 追踪实验室 ---------- */
+const TRACE={
+  w:{cols:['判断前 n','n/=2 后'],hint:'← 圈出变量 n',
+     lines:['int n = 100;','while (n > 1) {','    n /= 2;','}'],
+     runs:[[100,50],[50,25],[25,12],[12,6],[6,3],[3,1]],count:6,end:'n = 1，不再满足 n > 1，退出'},
+  a:{cols:['判断前 i','i*=2 后'],hint:'← 圈出变量 i',
+     lines:['int n = 100;','for (int i = 1; i <= n; i *= 2)','    ;'],
+     runs:[[1,2],[2,4],[4,8],[8,16],[16,32],[32,64],[64,128]],count:7,end:'i = 128 > 100，退出'},
+  f:{cols:['判断前 i','i+=2 后'],hint:'← 圈出变量 i',
+     lines:['for (int i = 3; i <= 17; i += 2)','    ;'],
+     runs:[[3,5],[5,7],[7,9],[9,11],[11,13],[13,15],[15,17],[17,19]],count:8,end:'i = 19 > 17，退出'},
+  t:{cols:['判断前 t','t-- 后'],hint:'← 圈出变量 t',
+     lines:['int t = 5;','while (t--)','    ;'],
+     runs:[[5,4],[4,3],[3,2],[2,1],[1,0],[0,-1]],count:5,failRow:5,end:'t = -1（先判断 0 为假，再减 1）；循环体执行 5 次'}
+};
+let trKey='w', trIdx=-1, trTimer=null;
+function traceRenderCode(){
+  const t=TRACE[trKey];
+  document.getElementById('traceHead').innerHTML='<th>轮次</th><th>'+t.cols[0]+'</th><th>'+t.cols[1]+'</th>';
+  document.getElementById('traceCode').innerHTML=
+    t.lines.map((l,i)=>'<span class="cm">// '+(i===0?t.hint:'')+'</span>'+l.replace(/</g,'&lt;'))
+     .join('\n').replace(/(while|for|int|if)\b/g,'<span class="kw">$1</span>')
+     .replace(/(&gt;|&lt;|==|&gt;=|&lt;=|--|\+=|\/=|\*=)/g,'<span class="op">$1</span>')
+     .replace(/\b(\d+)\b/g,'<span class="num">$1</span>');
+}
+function traceReset(keepSel){
+  clearInterval(trTimer); trTimer=null; trIdx=-1;
+  if(!keepSel){ /* sel unchanged */ }
+  document.getElementById('tracePlayBtn').textContent='▶ 播放';
+  document.getElementById('traceState').textContent='';
+  traceRenderCode(); tracePaint();
+}
+function tracePaint(){
+  const t=TRACE[trKey], tb=document.getElementById('traceBody');
+  let rows='';
+  t.runs.forEach((r,i)=>{
+    const cls=(i===t.failRow?'fail ':'')+(i<=trIdx?(i===trIdx?'cur':''):'');
+    rows+='<tr class="'+cls+'"><td class="first">'+(i===t.failRow?'✗':i+1)+'</td><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';
+  });
+  // 退出行
+  rows+='<tr class="'+(trIdx>=t.runs.length?'cur':'')+'"><td>—</td><td colspan="2" style="color:#94A3B8">条件不成立 → 退出</td></tr>';
+  tb.innerHTML=rows;
+  const v=document.getElementById('traceVerdict');
+  if(trIdx>=t.runs.length){
+    v.className='verdict ok';
+    v.innerHTML='✅ 执行 <span class="big">'+t.count+'</span> 次，'+t.end;
+  } else v.className='verdict';
+}
+function traceStep(){
+  const t=TRACE[trKey];
+  if(trIdx>=t.runs.length){ traceReset(true); return; }
+  trIdx++;
+  document.getElementById('traceState').textContent='第 '+Math.min(trIdx+1,t.runs.length)+' / '+t.runs.length+' 步';
+  tracePaint();
+}
+function tracePlay(){
+  const t=TRACE[trKey], btn=document.getElementById('tracePlayBtn');
+  if(trTimer){ clearInterval(trTimer); trTimer=null; btn.textContent='▶ 继续'; return; }
+  if(trIdx>=t.runs.length){ trIdx=-1; tracePaint(); }
+  btn.textContent='⏸ 暂停';
+  const speed=+document.getElementById('traceSpeed').value;
+  const gap=[1400,1000,700,450,260][speed-1];
+  trTimer=setInterval(()=>{
+    if(trIdx>=t.runs.length){ clearInterval(trTimer); trTimer=null; btn.textContent='🔁 重播'; tracePaint(); return; }
+    traceStep();
+  },gap);
+}
+document.getElementById('traceSel').addEventListener('change',e=>{ trKey=e.target.value; traceReset(); });
+
+/* ---------- 三类次数演示 ---------- */
+function chips(el,arr,limit){
+  el.innerHTML=arr.map((v,i)=>'<span class="chip'+(i>=limit?' ghost':'')+'">'+v+(i>=limit?' ✗':' ✓')+'</span>').join('');
+}
+/* 等差 */
+function apCalc(n){ const a=[]; for(let i=3;i<=n;i+=2)a.push(i); return a; }
+function apDemo(){
+  const n=+document.getElementById('apSlider').value;
+  const arr=apCalc(n);
+  document.getElementById('apN').textContent=n;
+  document.getElementById('apV').textContent=n;
+  document.getElementById('apCnt').textContent=arr.length;
+  document.getElementById('apF').textContent='(' + n + '−3)/2+1 = ' + arr.length;
+  chips(document.getElementById('apChips'),arr,arr.length);
+}
+function apPlay(){ playSeq(apCalc(+document.getElementById('apSlider').value),document.getElementById('apChips'),()=>{apDemo();}); }
+/* 倍增 */
+function dbCalc(n){ const a=[]; for(let i=1;i<=n;i*=2)a.push(i); return a; }
+function dbDemo(){
+  const n=+document.getElementById('dbSlider').value;
+  const arr=dbCalc(n);
+  document.getElementById('dbN').textContent=n;
+  document.getElementById('dbV').textContent=n;
+  document.getElementById('dbCnt').textContent=arr.length;
+  document.getElementById('dbNtxt').textContent=n;
+  chips(document.getElementById('dbChips'),arr,arr.length);
+}
+function dbPlay(){ playSeq(dbCalc(+document.getElementById('dbSlider').value),document.getElementById('dbChips'),()=>{dbDemo();}); }
+/* while(t--) */
+function whCalc(t0){ const a=[]; let t=t0; while(t>0){a.push(t);t--;} return a; }
+function whDemo(){
+  const n=+document.getElementById('whSlider').value;
+  const arr=whCalc(n);
+  document.getElementById('whN').textContent=n;
+  document.getElementById('whV').textContent=n;
+  document.getElementById('whCnt').textContent=n;
+  document.getElementById('whEnd').textContent='−1';
+  chips(document.getElementById('whChips'),arr,arr.length);
+}
+function whPlay(){ playSeq(whCalc(+document.getElementById('whSlider').value),document.getElementById('whChips'),()=>{whDemo();}); }
+/* 通用逐个弹出 */
+function playSeq(arr,el,restore){
+  el.innerHTML='';
+  let i=0;
+  const tm=setInterval(()=>{
+    if(i>=arr.length){ clearInterval(tm); setTimeout(restore,600); return; }
+    const v=arr[i++];
+    el.innerHTML+='<span class="chip">'+v+' ✓</span>';
+  },420);
+}
+
+/* ---------- 快问快答 ---------- */
+document.querySelectorAll('.quiz-item .opts').forEach(box=>{
+  box.querySelectorAll('.opt').forEach((o,idx)=>{
+    o.addEventListener('click',()=>{
+      const right=idx===+box.dataset.a;
+      box.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+      o.classList.add(right?'right':'wrong');
+      box.nextElementSibling.classList.add('show');
+      banner(right?'🎉 答对了！':'再想想，列表格算一算～',right);
+    });
+  });
+});
+
+/* ---------- 小测验 ---------- */
+let qTotal=document.querySelectorAll('#quizBody .q-item').length, qDone=0, qRight=0;
+document.querySelectorAll('#quizBody .opts').forEach(box=>{
+  box.querySelectorAll('.opt').forEach((o,idx)=>{
+    o.addEventListener('click',()=>{
+      if(box.dataset.done) return;
+      box.dataset.done='1';
+      const right=idx===+box.dataset.a;
+      box.querySelectorAll('.opt').forEach(x=>{x.classList.remove('right','wrong');x.style.pointerEvents='none';});
+      o.classList.add(right?'right':'wrong');
+      box.nextElementSibling.classList.add('show');
+      qDone++; if(right) qRight++;
+      document.getElementById('quizScore').textContent='已答 '+qDone+' / '+qTotal+'　答对 '+qRight+' 题'+(qDone===qRight&&qDone===qTotal?'　🏆 全对，人肉调试器认证通过！':'');
+    });
+  });
+});
+
+/* ---------- 横幅 ---------- */
+let bannerTm=null;
+function banner(txt,good){
+  const b=document.getElementById('banner');
+  b.textContent=txt; b.className='show '+(good?'good':'bad');
+  clearTimeout(bannerTm);
+  bannerTm=setTimeout(()=>{b.className='';},1600);
+}
+
+/* ---------- init ---------- */
+traceReset(); apDemo(); dbDemo(); whDemo();
+</script>
+</body>
+</html>

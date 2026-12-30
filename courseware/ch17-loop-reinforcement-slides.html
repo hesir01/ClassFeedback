@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>循环加强① · 人肉调试器 | CSP01 第 17 课</title>
+<!-- Fonts: Bodoni Moda / DM Sans / JetBrains Mono / Noto CJK (Google Fonts) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+/* === SECTION: MANDATORY FIXED-STAGE BASE (viewport-base.css) === */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+/* === SECTION: THEME — Notebook Tabs (paper + binder + colored tabs) === */
+:root{
+  --stage-bg:#2d2d2d; --slide-bg:#2d2d2d;
+  --bg-outer:#2d2d2d; --bg-page:#f8f6f1; --ink:#1a1a1a; --muted:#6b6862;
+  --rule:#ddd8ce; --tab-1:#98d4bb; --tab-2:#c7b8ea; --tab-3:#f4b8c5;
+  --tab-4:#a8d8ea; --tab-5:#ffe6a7; --red:#b8553f; --blue:#2e6196;
+  --font-display:'Bodoni Moda','Noto Serif SC',serif;
+  --font-body:'DM Sans','Noto Sans SC',sans-serif;
+  --font-mono:'JetBrains Mono','Noto Sans SC',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+/* === SECTION: PAPER FRAME & BINDER CHROME === */
+.slide{display:flex;align-items:center;justify-content:center;padding:64px 90px}
+.paper{position:relative;width:1740px;height:952px;background:var(--bg-page);
+  box-shadow:0 28px 80px rgba(0,0,0,.38);display:flex;overflow:hidden}
+.paper::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 85% 10%,rgba(255,255,255,.55),transparent 55%)}
+.holes{position:relative;z-index:1;width:96px;flex:none;border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:90px 0}
+.hole{width:26px;height:26px;border-radius:50%;background:var(--bg-outer);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
+.content{position:relative;z-index:1;flex:1;padding:62px 128px 54px 96px;
+  display:flex;flex-direction:column;min-width:0}
+.eyebrow{font-family:var(--font-body);font-size:20px;font-weight:600;letter-spacing:.24em;
+  color:var(--muted);margin-bottom:18px;flex:none}
+h1,h2{font-family:var(--font-display);font-weight:700;color:var(--ink);line-height:1.14}
+h1{font-size:128px}h2{font-size:76px;letter-spacing:-.01em}
+.slide-title{flex:none;margin-bottom:34px}
+.rule{width:112px;height:4px;background:var(--ink);margin-top:22px}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.pageno{position:absolute;left:196px;bottom:34px;font-family:var(--font-body);font-size:18px;
+  letter-spacing:.2em;color:var(--muted)}
+.tabs{position:absolute;right:0;top:110px;z-index:2;display:flex;flex-direction:column;gap:14px}
+.tab{width:74px;height:128px;border-radius:10px 0 0 10px;display:flex;align-items:center;
+  justify-content:center;font-family:var(--font-body);font-size:18px;font-weight:600;color:#1a1a1a;
+  writing-mode:vertical-rl;letter-spacing:.14em;box-shadow:-4px 4px 0 rgba(0,0,0,.07);opacity:.6;
+  transition:opacity .4s var(--ease),width .4s var(--ease)}
+.tab.on{opacity:1;width:88px;box-shadow:-8px 6px 0 rgba(0,0,0,.12)}
+
+/* === SECTION: REUSABLE TYPOGRAPHY & CARDS === */
+.lead{font-family:var(--font-body);font-size:34px;color:#4a4741;line-height:1.55}
+.big{font-size:42px;color:var(--red);font-weight:700}
+.hl{background:var(--tab-5);padding:0 14px;border-radius:3px;box-decoration-break:clone}
+code,.mono{font-family:var(--font-mono);font-size:28px;color:var(--blue)}
+.codeblock{font-family:var(--font-mono);font-size:27px;line-height:1.65;color:#1d2b3a;
+  background:#eeebe2;border-left:6px solid var(--ink);padding:22px 30px;border-radius:0 8px 8px 0;
+  white-space:pre;overflow:hidden}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.card{background:#fffdf8;border:1px solid var(--rule);border-radius:12px;padding:28px 30px;
+  box-shadow:0 4px 0 rgba(26,26,26,.06)}
+.card h3{font-family:var(--font-display);font-size:34px;color:var(--ink);margin-bottom:14px}
+.card p,.card li{font-family:var(--font-body);font-size:27px;color:#4a4741;line-height:1.5}
+.card ul{padding-left:28px}.card li{margin:8px 0}
+.no{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
+  border-radius:50%;background:var(--ink);color:#fff;font-family:var(--font-mono);font-size:22px;margin-right:12px}
+.ribbon{margin-top:28px;background:var(--tab-5);border:2px solid var(--ink);border-radius:8px;
+  padding:20px 34px;font-family:var(--font-display);font-size:40px;font-weight:700;color:var(--ink);text-align:center}
+.alert{background:#fbeae4;border-left:6px solid var(--red);padding:18px 28px;border-radius:0 8px 8px 0;
+  font-family:var(--font-body);font-size:27px;color:#7a2f22;line-height:1.45}
+
+/* === SECTION: LEDGER TABLES & SEQUENCES === */
+.ledger{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:30px;margin-top:20px}
+.ledger th{font-family:var(--font-body);font-size:22px;letter-spacing:.1em;color:var(--muted);
+  border-top:4px solid var(--ink);border-bottom:2px solid var(--ink);padding:14px 8px;text-align:center}
+.ledger th:first-child{text-align:left;padding-left:18px}
+.ledger td{border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);padding:18px 8px;text-align:center;color:var(--ink)}
+.ledger td:first-child{text-align:left;padding-left:18px;font-family:var(--font-body);font-size:24px;color:var(--muted)}
+.ledger td:last-child{border-right:0}
+.ledger tr:last-child td{border-bottom:4px solid var(--ink)}
+.ledger td.mark{background:var(--tab-5);font-weight:700}
+.ledger td.fail{color:var(--red);opacity:.7;background:#f6e3dc}
+.seq{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
+.chip{font-family:var(--font-mono);font-size:27px;padding:9px 20px;border-radius:8px;
+  background:#fffdf8;border:2px solid var(--ink);color:var(--ink)}
+.chip.hit{background:var(--tab-1);border-color:#376f5d}
+.chip.out{background:#f6e3dc;border-color:var(--red);color:var(--red);text-decoration:line-through;opacity:.75}
+.chip.hi{background:var(--tab-5);font-weight:700}
+.formula{font-family:var(--font-mono);font-size:34px;font-weight:700;color:var(--ink);
+  background:var(--tab-4);padding:16px 28px;border-radius:8px;display:inline-block;margin:10px 0}
+
+/* === SECTION: COVER === */
+.cover .content{justify-content:center;padding-top:40px}
+.cover h1{font-size:132px;line-height:1.12}
+.cover .sub{font-family:var(--font-body);font-size:38px;color:#4a4741;margin-top:38px;letter-spacing:.05em}
+.cover .marks{display:flex;gap:18px;margin-top:56px}
+.cover .marks span{font-family:var(--font-body);font-size:24px;font-weight:600;padding:10px 24px;
+  border-radius:99px;border:2px solid var(--ink);background:#fffdf8}
+.cover .marks span:nth-child(1){background:var(--tab-1)}
+.cover .marks span:nth-child(2){background:var(--tab-3)}
+.cover .marks span:nth-child(3){background:var(--tab-4)}
+
+/* === SECTION: STAGGERED REVEALS === */
+.reveal{opacity:0;transform:translateY(26px);
+  transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.slide.visible .reveal:nth-child(2){transition-delay:.1s}
+.slide.visible .reveal:nth-child(3){transition-delay:.2s}
+.slide.visible .reveal:nth-child(4){transition-delay:.3s}
+.slide.visible .reveal:nth-child(5){transition-delay:.4s}
+.slide.visible .reveal:nth-child(6){transition-delay:.5s}
+
+/* === SECTION: DECK CONTROLS (outside fixed stage) === */
+.deck-controls{display:flex;align-items:center;gap:18px;background:rgba(248,246,241,.95);
+  border-radius:99px;padding:8px 20px;box-shadow:0 6px 24px rgba(0,0,0,.35);
+  font-family:var(--font-body);font-size:16px;color:var(--ink)}
+.deck-controls button{border:0;background:var(--ink);color:#fff;width:36px;height:36px;border-radius:50%;
+  cursor:pointer;font-size:18px;line-height:1;transition:transform .2s var(--ease)}
+.deck-controls button:hover{transform:scale(1.12)}
+
+/* === SECTION: INLINE EDITING AFFORDANCE === */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{position:fixed;top:18px;left:18px;z-index:10001;width:44px;height:44px;border-radius:50%;
+  border:2px solid var(--ink);background:var(--tab-5);font-size:20px;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .3s ease}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+body.editing [data-edit]:hover{outline:2px dashed var(--blue);outline-offset:4px;cursor:text}
+body.editing .edit-hint{display:block}
+.edit-hint{display:none;position:fixed;right:20px;top:18px;z-index:10001;background:var(--tab-5);
+  border:2px solid var(--ink);border-radius:99px;padding:6px 18px;font-family:var(--font-body);
+  font-size:15px;color:var(--ink)}
+
+</style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+      <!-- === SLIDE 01 === -->
+      <section class="slide cover" data-tab="0">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">CSP01 · 第 17 课</div>
+            <div class="slide-title reveal"><h1 data-edit="s1-title">循环加强①<br><span class="hl">人肉调试器</span></h1></div>
+            <div class="body"><div class="sub reveal">变量取值表 · 执行次数 · 边界值</div>
+     <div class="marks reveal"><span>单步记账</span><span>三类次数</span><span>不看代码猜输出</span></div></div>
+          </div>
+          <div class="pageno">01 / 14</div>
+          <div class="tabs"><div class="tab on" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 02 === -->
+      <section class="slide" data-tab="0">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">为什么学</div>
+            <div class="slide-title reveal"><h2 data-edit="s2-title">今天要解决什么问题</h2><div class="rule"></div></div>
+            <div class="body"><div class="grid2 reveal">
+       <div class="card"><h3><span class="no">1</span>会记账</h3>
+         <ul><li>列 <b>变量取值表</b>，每轮一行</li><li>手算循环到底执行几次</li></ul></div>
+       <div class="card"><h3><span class="no">2</span>会预测</h3>
+         <ul><li>不上机，说出程序输出什么</li><li>说出循环结束后变量停在哪</li></ul></div>
+     </div>
+     <div class="alert reveal" style="margin-top:30px"><b>为什么非得练：</b>GESP、CSP 阅读程序题不许上机，靠瞪眼猜会错；列表格是职业选手的标准做法。像记账一样，一笔一行，答案自己浮出来。</div></div>
+          </div>
+          <div class="pageno">02 / 14</div>
+          <div class="tabs"><div class="tab on" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 03 === -->
+      <section class="slide" data-tab="0">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">方法</div>
+            <div class="slide-title reveal"><h2 data-edit="s3-title">标准四步法 · 读代码就这样读</h2><div class="rule"></div></div>
+            <div class="body"><div class="grid4 reveal">
+       <div class="card"><h3><span class="no">1</span>圈变量</h3><p>找出所有会变的量，如 <code>i、n、t</code></p></div>
+       <div class="card"><h3><span class="no">2</span>列表格</h3><p>每轮一行：进入前的值、跑完后的值</p></div>
+       <div class="card"><h3><span class="no">3</span>标出口</h3><p>找到第一个不满足条件、退出的那一行</p></div>
+       <div class="card"><h3><span class="no">4</span>下结论</h3><p>数行数 = 次数；最后一行 = 结束时的值</p></div>
+     </div>
+     <div class="ribbon reveal">调试器的「单步执行」，就是你脑子里的变量取值表</div></div>
+          </div>
+          <div class="pageno">03 / 14</div>
+          <div class="tabs"><div class="tab on" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 04 === -->
+      <section class="slide" data-tab="0">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">取值表</div>
+            <div class="slide-title reveal"><h2 data-edit="s4-title">追踪实验室 · 每轮记一行</h2><div class="rule"></div></div>
+            <div class="body"><div class="codeblock reveal">int n = 100;
+while (n &gt; 1) { n /= 2; }</div>
+     <table class="ledger reveal">
+       <tr><th>轮次</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>退出</th></tr>
+       <tr><td>判断前 n</td><td>100</td><td>50</td><td class="mark">25</td><td>12</td><td>6</td><td>3</td><td class="fail">1</td></tr>
+       <tr><td>n /= 2 后</td><td>50</td><td class="mark">25</td><td class="mark">12</td><td>6</td><td>3</td><td>1</td><td class="fail">—</td></tr>
+     </table>
+     <div class="alert reveal" style="margin-top:24px"><b>答案：</b>执行 <b>6 次</b>，结束时 <code>n = 1</code>。
+       <b>注意陷阱：</b>25 / 2 = <b>12</b>，整数除法砍掉尾巴，不是 12.5！</div></div>
+          </div>
+          <div class="pageno">04 / 14</div>
+          <div class="tabs"><div class="tab on" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 05 === -->
+      <section class="slide" data-tab="1">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">总览</div>
+            <div class="slide-title reveal"><h2 data-edit="s5-title">三类高频次数 · 一眼认出</h2><div class="rule"></div></div>
+            <div class="body"><div class="grid3 reveal">
+       <div class="card" style="background:var(--tab-1)"><h3>① 等差递增</h3>
+         <p><code>i += 1 / 2</code><br>用公式算：(末−首)/步长+1</p></div>
+       <div class="card" style="background:var(--tab-3)"><h3>② 倍增 / 倍减</h3>
+         <p><code>i *= 2</code> 或 <code>n /= 2</code><br>背结论：最多 log₂n 次</p></div>
+       <div class="card" style="background:var(--tab-4)"><h3>③ 其余复杂式</h3>
+         <p><code>while(t--)</code> 等<br>老老实实列表格</p></div>
+     </div>
+     <div class="ribbon reveal">口诀：等差用公式，倍增背结论，其余列表格。</div></div>
+          </div>
+          <div class="pageno">05 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab on" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 06 === -->
+      <section class="slide" data-tab="1">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">第 ① 类</div>
+            <div class="slide-title reveal"><h2 data-edit="s6-title">等差递增 · 套公式</h2><div class="rule"></div></div>
+            <div class="body"><div class="codeblock reveal">for (int i = 3; i &lt;= 17; i += 2) ;</div>
+     <div class="formula reveal">(末 − 首) / 步长 + 1 = (17 − 3) / 2 + 1 = 8</div>
+     <div class="seq reveal">
+       <span class="chip hit">3</span><span class="chip hit">5</span><span class="chip hit">7</span>
+       <span class="chip hit">9</span><span class="chip hit">11</span><span class="chip hit">13</span>
+       <span class="chip hit">15</span><span class="chip hit">17</span><span class="chip out">19 ✗</span>
+     </div>
+     <div class="alert reveal" style="margin-top:16px">执行 <b>8 次</b>，结束后 <code>i = 19</code>。别忘公式末尾的 <b>+1</b>！</div></div>
+          </div>
+          <div class="pageno">06 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab on" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 07 === -->
+      <section class="slide" data-tab="1">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">第 ② 类</div>
+            <div class="slide-title reveal"><h2 data-edit="s7-title">倍增 · 数字再大也没几步</h2><div class="rule"></div></div>
+            <div class="body"><div class="codeblock reveal">for (int i = 1; i &lt;= 100; i *= 2) ;</div>
+     <div class="seq reveal">
+       <span class="chip hit">1</span><span class="chip hit">2</span><span class="chip hit">4</span>
+       <span class="chip hit">8</span><span class="chip hit">16</span><span class="chip hit">32</span>
+       <span class="chip hit">64</span><span class="chip out">128 ✗</span>
+     </div>
+     <div class="grid2 reveal" style="margin-top:20px">
+       <div class="card"><h3>i = 1 起，i &lt;= n 乘 2</h3><p>执行 <b>⌊log₂n⌋ + 1</b> 次<br>n=100 → <b>7 次</b>，结束 i=128</p></div>
+       <div class="card"><h3>while (n &gt; 1) n /= 2</h3><p>执行 <b>⌊log₂n⌋</b> 次<br>n=100 → <b>6 次</b>，结束 n=1</p></div>
+     </div></div>
+          </div>
+          <div class="pageno">07 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab on" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 08 === -->
+      <section class="slide" data-tab="1">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">第 ③ 类</div>
+            <div class="slide-title reveal"><h2 data-edit="s8-title">递减退出 · while(t--)</h2><div class="rule"></div></div>
+            <div class="body"><div class="codeblock reveal">int t = 5;
+while (t--) ;</div>
+     <table class="ledger reveal">
+       <tr><th>轮次</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>失败判断</th></tr>
+       <tr><td>判断前 t</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td class="fail">0（假）</td></tr>
+       <tr><td>t-- 后</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td><td class="fail">−1</td></tr>
+     </table>
+     <div class="alert reveal" style="margin-top:24px"><b>先判断，再减 1：</b>循环体执行 <b>5 次</b>，
+       最后一次判断拿到 0 为假，但仍减成 <code>t = −1</code> 才退出。</div></div>
+          </div>
+          <div class="pageno">08 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab on" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 09 === -->
+      <section class="slide" data-tab="2">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">边界值</div>
+            <div class="slide-title reveal"><h2 data-edit="s9-title">循环结束后，i 停在哪里？</h2><div class="rule"></div></div>
+            <div class="body"><div class="grid4 reveal">
+       <div class="card"><h3>for (i=1; i&lt;=5; i++)</h3><p>结束 <code>i = 6</code><br>i=5 跑完后先加成 6</p></div>
+       <div class="card"><h3>for (i=1; i&lt;5; i++)</h3><p>结束 <code>i = 5</code><br>5 从没被执行过</p></div>
+       <div class="card"><h3>int i=10; while(i--&gt;0)</h3><p>结束 <code>i = −1</code><br>判断 0 为假后再减 1</p></div>
+       <div class="card"><h3>int i=1; while(i&lt;100) i*=3</h3><p>结束 <code>i = 243</code><br>81 乘 3 后超出 100</p></div>
+     </div>
+     <div class="alert reveal" style="margin-top:24px"><b>高频判断题：</b>「循环结束后，循环变量一定满足循环条件」—— <b>✗ 错！</b>恰恰是<b>不满足</b>才退出。</div></div>
+          </div>
+          <div class="pageno">09 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab on" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 10 === -->
+      <section class="slide" data-tab="2">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">筛选</div>
+            <div class="slide-title reveal"><h2 data-edit="s10-title">先列全集，再逐步划掉</h2><div class="rule"></div></div>
+            <div class="body"><div class="codeblock reveal">for (int i = 1; i &lt;= 20; i++)
+    if (i % 3 == 0 &amp;&amp; i % 5 != 0) cout &lt;&lt; i;</div>
+     <div class="seq reveal" style="margin-top:26px">
+       <span class="chip hi">3</span><span class="chip hi">6</span><span class="chip hi">9</span>
+       <span class="chip hi">12</span><span class="chip out">15 ✗</span><span class="chip hi">18</span>
+     </div>
+     <div class="alert reveal" style="margin-top:18px">输出 <b>3 6 9 12 18</b>；
+       循环体执行 <b>20 次</b>（条件判断 21 次），打印 <b>5 次</b>。划掉 15 是因为它也是 5 的倍数。</div></div>
+          </div>
+          <div class="pageno">10 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab on" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 11 === -->
+      <section class="slide" data-tab="3">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">例题 ①</div>
+            <div class="slide-title reveal"><h2 data-edit="s11-title">两个次数题 · 先列表再作答</h2><div class="rule"></div></div>
+            <div class="body"><div class="grid2 reveal">
+       <div class="card"><h3>例题 1</h3>
+         <p><code>for (i=2; i&lt;=32; i*=2)</code></p>
+         <div class="seq" style="margin:12px 0"><span class="chip hit">2</span><span class="chip hit">4</span><span class="chip hit">8</span><span class="chip hit">16</span><span class="chip hit">32</span></div>
+         <p><b>答案：5 次</b>（下一个 64 退出）</p></div>
+       <div class="card"><h3>快问快答</h3>
+         <p><code>for (i=10; i&gt;=0; i-=3)</code></p>
+         <div class="seq" style="margin:12px 0"><span class="chip hit">10</span><span class="chip hit">7</span><span class="chip hit">4</span><span class="chip hit">1</span></div>
+         <p><b>答案：4 次</b>（下一个 −2 退出）</p></div>
+     </div>
+     <div class="ribbon reveal">倍增题别心算，一行写出序列最稳</div></div>
+          </div>
+          <div class="pageno">11 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab on" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 12 === -->
+      <section class="slide" data-tab="3">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">例题 ②</div>
+            <div class="slide-title reveal"><h2 data-edit="s12-title">水仙花数 · 人先算，机器再批量跑</h2><div class="rule"></div></div>
+            <div class="body"><div class="codeblock reveal">153 = 1³ + 5³ + 3³ = 1 + 125 + 27 = 153 ✓
+百位 a = n / 100;  十位 b = n / 10 % 10;  个位 c = n % 10;</div>
+     <div class="seq reveal" style="margin-top:28px">
+       <span class="chip hit">153</span><span class="chip hit">370</span>
+       <span class="chip hit">371</span><span class="chip hit">407</span>
+     </div>
+     <div class="alert reveal" style="margin-top:18px">在 <code>100 ~ 999</code> 中枚举每个 n，用上面拆位三件套算立方和，相等就输出。</div></div>
+          </div>
+          <div class="pageno">12 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab on" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 13 === -->
+      <section class="slide" data-tab="3">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">例题 ③</div>
+            <div class="slide-title reveal"><h2 data-edit="s13-title">尾数筛选与计数</h2><div class="rule"></div></div>
+            <div class="body"><div class="grid2 reveal">
+       <div class="card"><h3>个位为 5 或 8</h3>
+         <p><code>int g = i % 10;</code><br><code>if (g == 5 || g == 8)</code></p>
+         <p style="margin-top:12px">1~n 逐个检查个位，命中就输出。</p></div>
+       <div class="card"><h3>进阶：条件计数</h3>
+         <p><code>cnt += i % 5 == 0 ? 1 : 0;</code></p>
+         <p style="margin-top:12px">1~100 中<b>偶数且是 5 的倍数</b>：<br>10 20 30 … 100，共 <b>10 个</b></p></div>
+     </div>
+     <div class="ribbon reveal">筛选靠取余（%），计数靠计数器（cnt）</div></div>
+          </div>
+          <div class="pageno">13 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab on" style="background:var(--tab-4)">例题</div><div class="tab" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+      <!-- === SLIDE 14 === -->
+      <section class="slide" data-tab="4">
+        <div class="paper">
+          <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+          <div class="content">
+            <div class="eyebrow reveal">小结</div>
+            <div class="slide-title reveal"><h2 data-edit="s14-title">带走这四句话，下节见</h2><div class="rule"></div></div>
+            <div class="body"><div class="card reveal"><ul>
+       <li><b>变量取值表</b> = 调试器的单步执行，每轮一行不会错</li>
+       <li><b>等差用公式，倍增背结论，其余列表格</b></li>
+       <li>循环结束的 i，永远比最后一次执行时<b>多走一步</b></li>
+       <li>筛选输出：先列全集，再逐步划掉</li>
+     </ul></div>
+     <div class="ribbon reveal" style="margin-top:28px">下节课 · 循环加强②：嵌套循环追踪与程序纠错</div></div>
+          </div>
+          <div class="pageno">14 / 14</div>
+          <div class="tabs"><div class="tab" style="background:var(--tab-1)">取值表</div><div class="tab" style="background:var(--tab-2)">三类次数</div><div class="tab" style="background:var(--tab-3)">边界值</div><div class="tab" style="background:var(--tab-4)">例题</div><div class="tab on" style="background:var(--tab-5)">小结</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- === SECTION: DECK CONTROLS (outside the 1920x1080 stage) === -->
+  <nav class="deck-controls" aria-label="幻灯片导航">
+    <button id="prevBtn" aria-label="上一页">‹</button>
+    <span id="pageLabel">01 / 14</span>
+    <button id="nextBtn" aria-label="下一页">›</button>
+  </nav>
+
+  <!-- === SECTION: INLINE EDITING AFFORDANCE === -->
+  <div class="edit-hotzone" id="editHotzone" title="进入编辑模式 (E)"></div>
+  <button class="edit-toggle" id="editToggle" title="编辑模式 (E)">✏️</button>
+  <span class="edit-hint">编辑模式：点文字修改 · Ctrl+S 保存 HTML · E 退出</span>
+
+<script>
+/* === SECTION: SLIDE PRESENTATION CONTROLLER === */
+class SlidePresentation {
+  constructor() {
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.stage = document.getElementById('deckStage');
+    this.current = 0;
+    this.wheelLock = false;
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupWheelNav();
+    this.showSlide(0);
+  }
+
+  /* Uniform 16:9 stage scaling; letterbox instead of reflow */
+  setupStageScale() {
+    const fit = () => {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const x = (window.innerWidth - 1920 * s) / 2;
+      const y = (window.innerHeight - 1080 * s) / 2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+  }
+
+  setupKeyboardNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'e' || e.key === 'E') {
+        if (e.target.isContentEditable) return;
+        editor.toggleEditMode();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+        e.preventDefault(); editor.saveHtml(); return;
+      }
+      if (e.target.isContentEditable) return;
+      if (['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)) { e.preventDefault(); this.next(); }
+      else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) { e.preventDefault(); this.prev(); }
+      else if (e.key === 'Home') this.showSlide(0);
+      else if (e.key === 'End') this.showSlide(this.slides.length - 1);
+    });
+  }
+
+  setupTouchNav() {
+    let sx = 0, sy = 0;
+    this.stage.addEventListener('touchstart', (e) => {
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    this.stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? this.next() : this.prev();
+    }, { passive: true });
+  }
+
+  setupWheelNav() {
+    window.addEventListener('wheel', (e) => {
+      if (this.wheelLock || Math.abs(e.deltaY) < 24) return;
+      this.wheelLock = true;
+      e.deltaY > 0 ? this.next() : this.prev();
+      setTimeout(() => { this.wheelLock = false; }, 480);
+    }, { passive: true });
+  }
+
+  showSlide(index) {
+    this.current = Math.max(0, Math.min(index, this.slides.length - 1));
+    this.slides.forEach((s, i) => {
+      const on = i === this.current;
+      s.classList.toggle('active', on);
+      s.classList.toggle('visible', on);
+    });
+    document.getElementById('pageLabel').textContent =
+      String(this.current + 1).padStart(2, '0') + ' / ' + String(this.slides.length).padStart(2, '0');
+  }
+  next() { this.showSlide(this.current + 1); }
+  prev() { this.showSlide(this.current - 1); }
+}
+
+/* === SECTION: INLINE EDITOR (localStorage autosave + HTML export) === */
+class InlineEditor {
+  constructor() {
+    this.isActive = false;
+    this.nodes = [...document.querySelectorAll('[data-edit]')];
+    this.toggle = document.getElementById('editToggle');
+    this.hotzone = document.getElementById('editHotzone');
+    this.hideTimer = null;
+    this.restore();
+    this.bind();
+  }
+  bind() {
+    this.toggle.addEventListener('click', () => this.toggleEditMode());
+    this.hotzone.addEventListener('click', () => this.toggleEditMode());
+    const show = () => { clearTimeout(this.hideTimer); this.toggle.classList.add('show'); };
+    const hide = () => { this.hideTimer = setTimeout(() => {
+      if (!this.isActive) this.toggle.classList.remove('show');
+    }, 400); };
+    this.hotzone.addEventListener('mouseenter', show);
+    this.hotzone.addEventListener('mouseleave', hide);
+    this.toggle.addEventListener('mouseenter', () => clearTimeout(this.hideTimer));
+    this.toggle.addEventListener('mouseleave', hide);
+    this.nodes.forEach((n) => n.addEventListener('input', () => this.saveLocal()));
+  }
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing', this.isActive);
+    this.toggle.classList.toggle('active', this.isActive);
+    this.nodes.forEach((n) => n.setAttribute('contenteditable', String(this.isActive)));
+  }
+  saveLocal() {
+    const data = {};
+    this.nodes.forEach((n) => { data[n.dataset.edit] = n.innerHTML; });
+    localStorage.setItem('csp01-17-slides-edits', JSON.stringify(data));
+  }
+  restore() {
+    try {
+      const data = JSON.parse(localStorage.getItem('csp01-17-slides-edits') || '{}');
+      this.nodes.forEach((n) => { if (data[n.dataset.edit] != null) n.innerHTML = data[n.dataset.edit]; });
+    } catch (e) { /* ignore corrupt storage */ }
+  }
+  saveHtml() {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[data-edit]').forEach((n) => n.removeAttribute('contenteditable'));
+    const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'CSP01-17_循环加强①_演示课件.html';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+}
+
+const deck = new SlidePresentation();
+const editor = new InlineEditor();
+document.getElementById('prevBtn').addEventListener('click', () => deck.prev());
+document.getElementById('nextBtn').addEventListener('click', () => deck.next());
+</script>
+</body>
+</html>
